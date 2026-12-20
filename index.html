@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Antique Interiors ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: { 50:'#F7EFE8',100:'#EEDFD1',200:'#DDBFA3',500:'#946040',600:'#7A4B2C',700:'#5E3A22',800:'#472B19' },
+          accent:  { 100:'#F3EADB',500:'#B08D57',600:'#97773F' },
+          ink:     { 900:'#1F1A17',700:'#3D3530',500:'#7A7068',400:'#A0968D' },
+          line: '#E8E2DA',
+          canvas: '#FAF8F5',
+          ok: '#2F7D55', warn: '#B7791F', bad: '#B83A32', info: '#2F5F8A'
+        },
+        fontFamily: {
+          sans: ['Inter','system-ui','-apple-system','Segoe UI','sans-serif'],
+          display: ['"Cormorant Garamond"','Georgia','serif']
+        }
+      }
+    }
+  }
+</script>
+<style type="text/tailwindcss">
+  @layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap; }
+    .btn-primary { @apply btn bg-primary-600 text-white hover:bg-primary-700; }
+    .btn-secondary { @apply btn bg-white text-ink-700 border border-line hover:bg-stone-50; }
+    .btn-ghost { @apply btn text-ink-700 hover:bg-stone-100; }
+    .btn-danger { @apply btn bg-bad text-white hover:bg-red-800; }
+    .btn-sm { @apply h-8 px-3 text-[13px]; }
+    .icon-btn { @apply inline-flex items-center justify-center w-9 h-9 rounded-lg text-ink-500 hover:bg-stone-100 hover:text-ink-900 transition-colors duration-150; }
+    .card { @apply bg-white border border-line rounded-xl shadow-[0_1px_2px_rgba(31,26,23,0.04)]; }
+    .label { @apply block text-[13px] font-medium text-ink-700 mb-1.5; }
+    .input { @apply w-full h-10 px-3 rounded-lg border border-line bg-white text-sm text-ink-900 placeholder:text-ink-400 transition-colors duration-150 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/15; }
+    textarea.input { @apply h-auto py-2.5; }
+    .pill { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset whitespace-nowrap; }
+    .chip { @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium whitespace-nowrap; }
+    .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-500 bg-stone-50/70 border-b border-line whitespace-nowrap; }
+    .td { @apply px-4 py-3 text-sm text-ink-700 border-b border-line/70 align-middle; }
+    .nav-link { @apply flex items-center gap-3 px-3 h-10 rounded-lg text-sm font-medium text-ink-500 hover:bg-stone-100 hover:text-ink-900 transition-colors duration-150; }
+    .nav-link.active { @apply bg-primary-50 text-primary-700; }
+    .seg { @apply flex-1 h-9 text-sm font-medium rounded-md text-ink-500 transition-colors duration-150; }
+    .seg.on { @apply bg-white text-ink-900 shadow-sm; }
+  }
+</style>
+<style>
+  body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  .page-enter { animation: pageIn .18s ease-out both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+  .modal-fade { animation: fade .15s ease-out both; }
+  .modal-pop { animation: pop .18s ease-out both; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
+  .toast-in { animation: pop .18s ease-out both; }
+  .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px } .scroll-thin::-webkit-scrollbar-thumb { background: #E0D8CE; border-radius: 6px }
+  [data-tip] { position: relative }
+  [data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1F1A17; color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 60 }
+  .login-pattern { background-image: radial-gradient(rgba(176,141,87,.18) 1px, transparent 1px); background-size: 22px 22px; }
+  input[type=number]::-webkit-inner-spin-button { opacity: .5 }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body class="bg-canvas text-ink-700 font-sans">
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="fixed z-[70] bottom-4 left-4 right-4 sm:left-auto sm:right-4 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+/* =========================================================================
+   Antique Interiors ERP — Mockup
+   Static login: admin / admin123   •   Data persists in localStorage
+   ========================================================================= */
+
+// ---------- utils ----------
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayISO = () => isoOf(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+const fmtDate = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+const fmtDateTime = ts => new Date(ts).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const money2 = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rs = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ic = (n, c = 'w-4 h-4') => `<i data-lucide="${n}" class="${c}"></i>`;
+const icons = () => window.lucide && lucide.createIcons();
+const initials = s => s.split(/\s+/).filter(w => /[A-Za-z]/.test(w[0])).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const debounce = (fn, ms = 220) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+function ph(label, hue) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${hue},32%,80%)'/><stop offset='1' stop-color='hsl(${hue},28%,60%)'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/><circle cx='200' cy='150' r='78' fill='none' stroke='rgba(255,255,255,.35)' stroke-width='2'/><text x='50%' y='50%' dy='.35em' font-family='Georgia,serif' font-size='56' fill='rgba(255,255,255,.9)' text-anchor='middle'>${label}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// ---------- store ----------
+const STORE_KEY = 'ai_erp_mock_v1';
+let S;
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('Browser storage is full — remove some images', 'warn'); } }
+function load() {
+  try { const r = localStorage.getItem(STORE_KEY); if (r) { S = JSON.parse(r); return; } } catch (e) {}
+  S = seed(); save();
+}
+
+function seed() {
+  const t = todayISO(), now = Date.now(), year = new Date().getFullYear();
+  const categories = [['c1','Chairs & Seating'],['c2','Tables'],['c3','Cabinets & Almirahs'],['c4','Mirrors & Frames'],['c5','Lighting'],['c6','Brass & Décor']].map(([id, name]) => ({ id, name }));
+  const P = (id, code, name, cat, price, track, stock, th, hue, notes) => ({
+    id, code, name, categoryId: cat, price, notes: notes || '', trackInventory: track, stock: track ? stock : 0, threshold: th,
+    images: [ph(initials(name), hue), ph(initials(name), hue + 14), ph(initials(name), hue - 12)], createdAt: now - Math.random() * 6e9
+  });
+  const products = [
+    P('p1','AI-CH-001','Teak Wood Colonial Armchair','c1',24500,true,6,2,28,'Solid Burma teak, cane seat. 66 × 70 × 92 cm'),
+    P('p2','AI-CH-002','Carved Rosewood Rocking Chair','c1',38000,true,2,2,18,'Hand-carved, early 1900s'),
+    P('p3','AI-TB-001','Sheesham Dining Table (6 Seater)','c2',86000,true,3,1,32,'180 × 90 cm, natural polish'),
+    P('p4','AI-TB-002','Brass Inlay Coffee Table','c2',32500,true,0,1,38,'Brass inlay top, 110 × 60 cm'),
+    P('p5','AI-CB-001','Vintage Burma Teak Almirah','c3',145000,true,1,1,24,'Two-door, original fittings'),
+    P('p6','AI-CB-002','Hand-painted Rajasthani Cabinet','c3',58000,true,4,2,12,'Floral motifs, three shelves'),
+    P('p7','AI-MR-001','Gilded Baroque Wall Mirror','c4',27500,false,0,2,42),
+    P('p8','AI-MR-002','Jharokha Window Mirror Frame','c4',18900,true,7,2,22),
+    P('p9','AI-LT-001','Brass Hanging Lantern','c5',9800,true,12,4,40),
+    P('p10','AI-LT-002','Victorian Crystal Chandelier','c5',112000,false,0,1,210),
+    P('p11','AI-DC-001','Antique Brass Urli (24")','c6',15600,true,3,3,44),
+    P('p12','AI-DC-002','Carved Wooden Elephant Pair','c6',12400,false,0,2,20)
+  ];
+  const C = (id, name, company, phone, email, address, city, state, pincode) => ({ id, name, company, phone, altPhone:'', email, gstin:'', address, city, state, pincode, notes:'', createdAt: now - Math.random() * 8e9 });
+  const customers = [
+    C('cu1','Rajesh Mehta','Mehta Residences','+91 98250 11223','rajesh@mehtares.in','12, Shreeji Park, Kalawad Road','Rajkot','Gujarat','360005'),
+    C('cu2','Priya Shah','Studio Aangan Interiors','+91 99099 44556','priya@studioaangan.com','304, Iscon Elegance, SG Highway','Ahmedabad','Gujarat','380015'),
+    C('cu3','Vikram Joshi','Heritage Haveli Hotels','+91 98980 77889','vikram@heritagehaveli.in','Lake Pichola Road','Udaipur','Rajasthan','313001'),
+    C('cu4','Ananya Desai','','+91 97240 33221','ananya.desai@gmail.com','B-7, Vesu Residency','Surat','Gujarat','395007'),
+    C('cu5','Karan Patel','The Teak Lounge Café','+91 90990 66554','karan@teaklounge.cafe','Alkapuri Main Road','Vadodara','Gujarat','390007'),
+    C('cu6','Meera Kapoor','','+91 98111 22334','meera.kapoor@outlook.com','K-22, Hauz Khas Enclave','New Delhi','Delhi','110016')
+  ];
+  const terms = 'Prices are inclusive of packing. Transportation extra at actuals.\n50% advance to confirm order, balance before dispatch.\nQuotation valid for 15 days.';
+  const V = (no, lines, disc = ['percent', 0], tax = 0, at = now) => ({
+    no, createdAt: at, discountType: disc[0], discountValue: disc[1], taxEnabled: tax > 0, taxRate: tax || 18, notes: terms,
+    items: lines.map(([pid, qty, price]) => { const p = products.find(x => x.id === pid); return { id: uid(), productId: pid, code: p.code, name: p.name, image: p.images[0], price: price ?? p.price, qty }; })
+  });
+  const day = 864e5;
+  const quotations = [
+    { id:'q1', number:`QT-${year}-0001`, customerId:'cu3', status:'approved', orderDate:addDays(t,-20), deliveryDate:addDays(t,2), delivered:false, finalVersion:2,
+      versions:[ V(1,[['p5',1],['p8',4],['p9',6]],['percent',5],18,now-20*day), V(2,[['p5',1],['p8',4,17500],['p9',8]],['percent',7],18,now-16*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-20*day },{ text:'Marked as Sent', at:now-19*day },{ text:'New version v2 created', at:now-16*day },{ text:'v2 marked as Final', at:now-15*day },{ text:'Approved', at:now-15*day }] },
+    { id:'q2', number:`QT-${year}-0002`, customerId:'cu1', status:'sent', orderDate:addDays(t,-6), deliveryDate:addDays(t,3), delivered:false, finalVersion:null,
+      versions:[ V(1,[['p3',1],['p1',2]],['flat',5000],0,now-6*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-6*day },{ text:'Marked as Sent', at:now-5*day }] },
+    { id:'q3', number:`QT-${year}-0003`, customerId:'cu2', status:'draft', orderDate:addDays(t,-1), deliveryDate:addDays(t,12), delivered:false, finalVersion:null,
+      versions:[ V(1,[['p6',2],['p11',2],['p12',1]],['percent',0],18,now-1*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-1*day }] },
+    { id:'q4', number:`QT-${year}-0004`, customerId:'cu5', status:'rejected', orderDate:addDays(t,-30), deliveryDate:addDays(t,-5), delivered:false, finalVersion:null,
+      versions:[ V(1,[['p1',6],['p4',3]],['percent',10],18,now-30*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-30*day },{ text:'Marked as Sent', at:now-29*day },{ text:'Rejected', at:now-24*day }] },
+    { id:'q5', number:`QT-${year}-0005`, customerId:'cu4', status:'approved', orderDate:addDays(t,-25), deliveryDate:addDays(t,-1), delivered:false, finalVersion:1,
+      versions:[ V(1,[['p2',1],['p7',1]],['percent',0],0,now-25*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-25*day },{ text:'Marked as Sent', at:now-25*day },{ text:'v1 marked as Final', at:now-22*day },{ text:'Approved', at:now-22*day }] },
+    { id:'q6', number:`QT-${year}-0006`, customerId:'cu6', status:'sent', orderDate:addDays(t,-3), deliveryDate:addDays(t,6), delivered:false, finalVersion:null,
+      versions:[ V(1,[['p10',1]],['percent',0],18,now-3*day), V(2,[['p10',1,104000]],['percent',0],18,now-2*day), V(3,[['p10',1,104000],['p9',2]],['flat',2000],18,now-1*day) ],
+      log:[{ text:'Created as Draft (v1)', at:now-3*day },{ text:'New version v2 created', at:now-2*day },{ text:'New version v3 created', at:now-1*day },{ text:'Marked as Sent', at:now-1*day }] }
+  ];
+  const movements = products.filter(p => p.trackInventory).map(p => ({ id: uid(), productId: p.id, type: 'add', qty: p.stock, before: 0, after: p.stock, reason: 'Opening stock', note: '', at: p.createdAt }));
+  return {
+    categories, products, customers, quotations, movements, counter: 6, readNotifs: [],
+    settings: {
+      company: { name: 'Antique Interiors', address: '21, Heritage Lane, Yagnik Road, Rajkot, Gujarat 360001', phone: '+91 98765 43210', email: 'hello@antiqueinteriors.in', gstin: '24ABCDE1234F1Z5' },
+      reminderDays: 3, lowStockAlerts: true, defaultThreshold: 2, quotePrefix: 'QT', taxDefault: false, taxRate: 18, terms
+    }
+  };
+}
+
+// ---------- domain helpers ----------
+const cat = id => S.categories.find(c => c.id === id);
+const prod = id => S.products.find(p => p.id === id);
+const cust = id => S.customers.find(c => c.id === id);
+const quote = id => S.quotations.find(q => q.id === id);
+const latest = q => q.versions[q.versions.length - 1];
+const primary = q => q.versions.find(v => v.no === q.finalVersion) || latest(q);
+function calc(v) {
+  const r = x => Math.round(x * 100) / 100;
+  const sub = v.items.reduce((a, i) => a + (+i.price || 0) * (+i.qty || 0), 0);
+  let d = v.discountType === 'percent' ? sub * (+v.discountValue || 0) / 100 : Math.min(+v.discountValue || 0, sub);
+  d = Math.max(0, d);
+  const taxable = sub - d;
+  const tax = v.taxEnabled ? taxable * (+v.taxRate || 0) / 100 : 0;
+  return { sub: r(sub), disc: r(d), taxable: r(taxable), tax: r(tax), total: r(taxable + tax) };
+}
+const stockState = p => !p.trackInventory ? 'none' : p.stock === 0 ? 'out' : p.stock <= p.threshold ? 'low' : 'in';
+function nextNumber() { S.counter++; return `${S.settings.quotePrefix || 'QT'}-${new Date().getFullYear()}-${String(S.counter).padStart(4, '0')}`; }
+
+function pill(status) {
+  const m = { draft:'bg-stone-100 text-stone-700 ring-stone-200', sent:'bg-sky-50 text-info ring-sky-200', approved:'bg-emerald-50 text-ok ring-emerald-200', rejected:'bg-red-50 text-bad ring-red-200' };
+  return `<span class="pill ${m[status]}">${cap(status)}</span>`;
+}
+function stockPill(p) {
+  const s = stockState(p);
+  if (s === 'none') return `<span class="pill bg-stone-50 text-ink-500 ring-line">Not tracked</span>`;
+  if (s === 'out') return `<span class="pill bg-red-50 text-bad ring-red-200">Out of stock</span>`;
+  if (s === 'low') return `<span class="pill bg-amber-50 text-warn ring-amber-200">Low · ${p.stock}</span>`;
+  return `<span class="pill bg-emerald-50 text-ok ring-emerald-200">In stock · ${p.stock}</span>`;
+}
+function dueChip(q) {
+  if (q.status === 'rejected') return '';
+  if (q.delivered) return `<span class="chip bg-emerald-50 text-ok">Delivered</span>`;
+  const d = daysBetween(todayISO(), q.deliveryDate);
+  if (d < 0) return `<span class="chip bg-red-50 text-bad">${-d}d overdue</span>`;
+  if (d === 0) return `<span class="chip bg-amber-50 text-warn">Today</span>`;
+  if (d <= +S.settings.reminderDays) return `<span class="chip bg-amber-50 text-warn">in ${d}d</span>`;
+  return `<span class="chip bg-stone-100 text-ink-500">in ${d}d</span>`;
+}
+function emptyState(icon, title, text, action = '') {
+  return `<div class="text-center py-14 px-6"><div class="mx-auto w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center mb-3">${ic(icon, 'w-5 h-5')}</div>
+  <p class="font-medium text-ink-900">${title}</p><p class="text-sm text-ink-500 mt-1">${text}</p>${action ? `<div class="mt-4">${action}</div>` : ''}</div>`;
+}
+
+// ---------- notifications ----------
+function getNotifs() {
+  const t = todayISO(), rd = +S.settings.reminderDays, out = [];
+  S.quotations.forEach(q => {
+    if (q.status === 'rejected' || q.delivered) return;
+    const d = daysBetween(t, q.deliveryDate), c = cust(q.customerId);
+    if (d >= 0 && d <= rd) out.push({ id:`due-${q.id}-${q.deliveryDate}`, tone:'warn', icon:'truck', title: d === 0 ? 'Delivery due today' : `Delivery in ${d} day${d > 1 ? 's' : ''}`, msg:`${q.number} · ${c?.name || ''} — ${fmtDate(q.deliveryDate)}`, link:`#/quotations/${q.id}`, sort:d });
+    else if (d < 0 && q.status === 'approved') out.push({ id:`over-${q.id}-${q.deliveryDate}`, tone:'bad', icon:'triangle-alert', title:`Delivery overdue by ${-d} day${-d > 1 ? 's' : ''}`, msg:`${q.number} · ${c?.name || ''} — was ${fmtDate(q.deliveryDate)}`, link:`#/quotations/${q.id}`, sort:-100 + d });
+  });
+  if (S.settings.lowStockAlerts) S.products.filter(p => ['low', 'out'].includes(stockState(p))).forEach(p =>
+    out.push({ id:`low-${p.id}-${p.stock}`, tone: p.stock === 0 ? 'bad' : 'warn', icon:'package', title: p.stock === 0 ? 'Out of stock' : 'Low stock', msg:`${p.name} — ${p.stock} left (threshold ${p.threshold})`, link:`#/products/${p.id}`, sort:50 }));
+  return out.sort((a, b) => a.sort - b.sort);
+}
+function updateBell() {
+  const n = getNotifs().filter(x => !S.readNotifs.includes(x.id)).length, b = $('#bell-badge');
+  if (!b) return;
+  b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', n === 0);
+}
+function toggleNotifs(e) {
+  e?.stopPropagation();
+  const p = $('#notif-panel');
+  if (!p.classList.contains('hidden')) { p.classList.add('hidden'); return; }
+  renderNotifPanel(); p.classList.remove('hidden');
+}
+function renderNotifPanel() {
+  const list = getNotifs(), unread = list.filter(x => !S.readNotifs.includes(x.id)).length;
+  const tone = { warn:'bg-amber-50 text-warn', bad:'bg-red-50 text-bad' };
+  $('#notif-panel').innerHTML = `
+    <div class="flex items-center justify-between px-4 py-3 border-b border-line">
+      <div><p class="font-semibold text-ink-900 text-sm">Notifications</p><p class="text-xs text-ink-500">${unread} unread · reminders ${S.settings.reminderDays} day(s) before delivery</p></div>
+      <button class="text-xs font-medium text-primary-600 hover:text-primary-700 disabled:opacity-40" onclick="markAllRead(event)" ${unread ? '' : 'disabled'}>Mark all read</button>
+    </div>
+    <div class="max-h-[60vh] overflow-y-auto scroll-thin divide-y divide-line/70">
+      ${list.length ? list.map(n => { const r = S.readNotifs.includes(n.id); return `
+        <button class="w-full text-left flex gap-3 px-4 py-3 hover:bg-stone-50 transition-colors ${r ? 'opacity-60' : ''}" onclick="openNotif('${n.id}','${n.link}')">
+          <span class="mt-0.5 w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${tone[n.tone]}">${ic(n.icon)}</span>
+          <span class="min-w-0 flex-1"><span class="flex items-center gap-2"><span class="text-sm font-medium text-ink-900">${n.title}</span>${r ? '' : '<span class="w-1.5 h-1.5 rounded-full bg-primary-600"></span>'}</span>
+          <span class="block text-xs text-ink-500 mt-0.5 truncate">${esc(n.msg)}</span></span>
+        </button>`; }).join('') : emptyState('bell-off', 'All caught up', 'No upcoming deliveries or stock alerts.')}
+    </div>
+    <a href="#/settings" class="block text-center text-xs font-medium text-ink-500 hover:text-ink-900 py-2.5 border-t border-line" onclick="$('#notif-panel').classList.add('hidden')">Notification settings</a>`;
+  icons();
+}
+function openNotif(id, link) { if (!S.readNotifs.includes(id)) S.readNotifs.push(id); save(); $('#notif-panel').classList.add('hidden'); updateBell(); location.hash = link; }
+function markAllRead(e) { e.stopPropagation(); getNotifs().forEach(n => { if (!S.readNotifs.includes(n.id)) S.readNotifs.push(n.id); }); save(); renderNotifPanel(); updateBell(); }
+
+// ---------- toast / modal ----------
+function toast(msg, type = 'ok') {
+  const c = { ok:['circle-check','text-ok'], warn:['triangle-alert','text-warn'], bad:['circle-x','text-bad'], info:['info','text-info'] }[type];
+  const el = document.createElement('div');
+  el.className = 'toast-in pointer-events-auto flex items-center gap-2.5 bg-ink-900 text-white text-sm pl-3 pr-4 py-2.5 rounded-lg shadow-lg max-w-sm';
+  el.innerHTML = `<span class="${c[1]} brightness-150">${ic(c[0])}</span><span>${esc(msg)}</span>`;
+  $('#toast-root').appendChild(el); icons();
+  setTimeout(() => { el.style.transition = 'opacity .2s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+}
+function openModal({ title, body, footer = '', size = 'sm:max-w-lg', onMount }) {
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4';
+  w.innerHTML = `<div class="absolute inset-0 bg-ink-900/40 modal-fade" data-close></div>
+    <div class="relative bg-white w-full ${size} rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] flex flex-col modal-pop" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-line"><h3 class="text-base font-semibold text-ink-900">${title}</h3><button class="icon-btn -mr-2" data-close aria-label="Close">${ic('x')}</button></div>
+      <div class="px-5 py-4 overflow-y-auto scroll-thin" data-body>${body}</div>
+      ${footer ? `<div class="px-5 py-3 border-t border-line flex flex-wrap justify-end gap-2 bg-stone-50/60 rounded-b-2xl">${footer}</div>` : ''}
+    </div>`;
+  w.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(w); });
+  $('#modal-root').appendChild(w); icons();
+  setTimeout(() => (w.querySelector('[autofocus]') || w.querySelector('input:not([type=file]),select,textarea'))?.focus(), 40);
+  onMount && onMount(w);
+  return w;
+}
+function closeModal(w) { (w || $('#modal-root').lastElementChild)?.remove(); }
+function confirmDialog(msg, onYes, { okText = 'Delete', danger = true, title = 'Are you sure?' } = {}) {
+  window.__confirmYes = () => { closeModal(); onYes(); };
+  openModal({ title, size: 'sm:max-w-sm', body: `<p class="text-sm text-ink-700">${msg}</p>`,
+    footer: `<button class="btn-secondary" data-close>Cancel</button><button class="${danger ? 'btn-danger' : 'btn-primary'}" onclick="__confirmYes()">${okText}</button>` });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal-root').lastElementChild) closeModal(); else $('#notif-panel')?.classList.add('hidden'); } });
+document.addEventListener('click', e => { const p = $('#notif-panel'); if (p && !p.classList.contains('hidden') && !e.target.closest('#notif-panel') && !e.target.closest('#bell-btn')) p.classList.add('hidden'); });
+
+// ---------- auth & shell ----------
+const app = $('#app');
+function renderLogin() {
+  app.innerHTML = `
+  <div class="min-h-screen grid lg:grid-cols-2">
+    <div class="hidden lg:flex relative bg-primary-700 text-white p-12 flex-col justify-between overflow-hidden">
+      <div class="absolute inset-0 login-pattern"></div>
+      <div class="relative flex items-center gap-3"><span class="w-10 h-10 rounded-lg bg-accent-500/90 flex items-center justify-center font-display text-xl font-bold">AI</span><span class="font-display text-2xl font-semibold tracking-wide">Antique Interiors</span></div>
+      <div class="relative max-w-md">
+        <p class="font-display text-5xl leading-[1.1] font-semibold">Every piece has a story.<br/>Keep it organised.</p>
+        <p class="mt-5 text-primary-100/90 leading-relaxed">Products, stock, customers and quotations — in one calm, simple workspace built for your showroom.</p>
+      </div>
+      <p class="relative text-sm text-primary-200">© ${new Date().getFullYear()} Antique Interiors · ERP</p>
+    </div>
+    <div class="flex items-center justify-center p-6 sm:p-10">
+      <form id="loginForm" class="w-full max-w-sm" novalidate>
+        <div class="lg:hidden flex items-center gap-2.5 mb-10"><span class="w-9 h-9 rounded-lg bg-primary-600 text-white flex items-center justify-center font-display text-lg font-bold">AI</span><span class="font-display text-2xl font-semibold text-ink-900">Antique Interiors</span></div>
+        <h1 class="text-2xl font-semibold text-ink-900">Sign in</h1>
+        <p class="text-sm text-ink-500 mt-1.5 mb-8">Welcome back. Enter your credentials to continue.</p>
+        <div class="space-y-4">
+          <div><label class="label" for="lu">Username</label><input id="lu" class="input h-11" autocomplete="username" placeholder="Enter username" /></div>
+          <div><label class="label" for="lp">Password</label>
+            <div class="relative"><input id="lp" type="password" class="input h-11 pr-11" autocomplete="current-password" placeholder="Enter password" />
+            <button type="button" class="absolute right-1 top-1 icon-btn" onclick="const i=$('#lp');i.type=i.type==='password'?'text':'password'" aria-label="Show password">${ic('eye')}</button></div>
+          </div>
+          <p id="loginErr" class="hidden text-sm text-bad bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+          <button class="btn-primary w-full h-11">Sign in ${ic('arrow-right')}</button>
+        </div>
+        <div class="mt-8 rounded-lg border border-dashed border-line bg-white px-4 py-3 text-[13px] text-ink-500 flex gap-2.5">${ic('info', 'w-4 h-4 mt-0.5 shrink-0 text-accent-600')}<span>Mockup login — username <b class="text-ink-900">admin</b>, password <b class="text-ink-900">admin123</b></span></div>
+      </form>
+    </div>
+  </div>`;
+  icons();
+  $('#loginForm').onsubmit = e => {
+    e.preventDefault();
+    const u = $('#lu').value.trim(), p = $('#lp').value, err = $('#loginErr');
+    if (!u || !p) { err.textContent = 'Please enter both username and password.'; err.classList.remove('hidden'); return; }
+    if (u !== 'admin' || p !== 'admin123') { err.textContent = 'Invalid username or password.'; err.classList.remove('hidden'); return; }
+    sessionStorage.setItem('ai_auth', '1'); app.innerHTML = '';
+    if (location.hash === '#/dashboard') router(); else location.hash = '#/dashboard';
+  };
+}
+function logout() { sessionStorage.removeItem('ai_auth'); app.innerHTML = ''; location.hash = '#/login'; renderLogin(); }
+
+const NAV = [['dashboard','Dashboard','layout-dashboard'],['products','Products','armchair'],['inventory','Inventory','boxes'],['customers','Customers','users'],['quotations','Quotations','file-text'],['settings','Settings','settings']];
+function renderShell() {
+  app.innerHTML = `
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-line flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div class="h-16 flex items-center gap-2.5 px-5 border-b border-line">
+      <span class="w-9 h-9 rounded-lg bg-primary-600 text-white flex items-center justify-center font-display text-lg font-bold">AI</span>
+      <div class="leading-tight"><p class="font-display text-xl font-semibold text-ink-900">Antique Interiors</p><p class="text-[11px] uppercase tracking-[.14em] text-ink-400">ERP</p></div>
+      <button class="icon-btn ml-auto lg:hidden" onclick="closeDrawer()" aria-label="Close menu">${ic('x')}</button>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      ${NAV.map(([k, l, i]) => `<a href="#/${k}" data-nav="${k}" class="nav-link">${ic(i, 'w-[18px] h-[18px]')}<span>${l}</span>${k === 'quotations' ? `<span id="nav-open-q" class="ml-auto text-[11px] font-semibold bg-primary-50 text-primary-700 rounded-full px-2 py-0.5"></span>` : ''}</a>`).join('')}
+      <div class="pt-4"><a href="#/quotations/new" class="btn-primary w-full">${ic('plus')} New quotation</a></div>
+    </nav>
+    <div class="p-3 border-t border-line">
+      <div class="flex items-center gap-3 px-2 py-2">
+        <span class="w-9 h-9 rounded-full bg-accent-100 text-accent-600 flex items-center justify-center text-sm font-semibold">AD</span>
+        <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900">Admin</p><p class="text-xs text-ink-500 truncate">admin@antiqueinteriors.in</p></div>
+        <button class="icon-btn" onclick="logout()" data-tip="Log out" aria-label="Log out">${ic('log-out')}</button>
+      </div>
+    </div>
+  </aside>
+  <div id="overlay" class="fixed inset-0 bg-ink-900/30 z-30 hidden lg:hidden modal-fade" onclick="closeDrawer()"></div>
+  <div class="lg:pl-64 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-line">
+      <div class="h-16 flex items-center gap-2 px-4 sm:px-6">
+        <button class="icon-btn lg:hidden -ml-2" onclick="openDrawer()" aria-label="Open menu">${ic('menu', 'w-5 h-5')}</button>
+        <div class="min-w-0"><h1 id="page-title" class="text-[17px] font-semibold text-ink-900 truncate"></h1><p id="page-sub" class="text-xs text-ink-500 truncate hidden sm:block"></p></div>
+        <div class="ml-auto flex items-center gap-1">
+          <div class="relative">
+            <button id="bell-btn" class="icon-btn relative" onclick="toggleNotifs(event)" aria-label="Notifications">${ic('bell', 'w-5 h-5')}
+              <span id="bell-badge" class="hidden absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-bad text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-canvas"></span></button>
+            <div id="notif-panel" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-12 sm:w-96 card shadow-xl overflow-hidden modal-pop z-50"></div>
+          </div>
+          <span class="hidden sm:block w-px h-6 bg-line mx-2"></span>
+          <span class="hidden sm:flex w-9 h-9 rounded-full bg-accent-100 text-accent-600 items-center justify-center text-sm font-semibold">AD</span>
+        </div>
+      </div>
+    </header>
+    <main id="page" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6"></main>
+  </div>`;
+}
+function openDrawer() { $('#sidebar').classList.remove('-translate-x-full'); $('#overlay').classList.remove('hidden'); }
+function closeDrawer() { $('#sidebar')?.classList.add('-translate-x-full'); $('#overlay')?.classList.add('hidden'); }
+function setTitle(t, sub = '') { $('#page-title').textContent = t; $('#page-sub').textContent = sub; document.title = `${t} · Antique Interiors ERP`; }
+function page(html) { const p = $('#page'); p.innerHTML = `<div class="page-enter">${html}</div>`; icons(); }
+
+// ---------- router ----------
+function router() {
+  if (!sessionStorage.getItem('ai_auth')) { renderLogin(); return; }
+  if (!$('#page')) renderShell();
+  const [path, query] = location.hash.slice(1).split('?');
+  const parts = (path || '').split('/').filter(Boolean), qs = new URLSearchParams(query || '');
+  const r = parts[0] || 'dashboard';
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (r === 'login' ? 'dashboard' : r)));
+  const open = S.quotations.filter(q => ['draft', 'sent'].includes(q.status)).length; const nb = $('#nav-open-q'); if (nb) nb.textContent = open || '';
+  closeDrawer(); $('#notif-panel')?.classList.add('hidden');
+  if (r === 'products') parts[1] ? renderProductDetail(parts[1]) : renderProducts();
+  else if (r === 'inventory') renderInventory();
+  else if (r === 'customers') parts[1] ? renderCustomerDetail(parts[1]) : renderCustomers();
+  else if (r === 'quotations') {
+    if (parts[1] === 'new') renderQuoteBuilder(null, qs.get('customer'), qs.get('from'));
+    else if (parts[1] && parts[2] === 'edit') renderQuoteBuilder(parts[1]);
+    else if (parts[1]) renderQuoteDetail(parts[1], qs.get('v'));
+    else renderQuotations();
+  }
+  else if (r === 'settings') renderSettings();
+  else renderDashboard();
+  updateBell(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', router);
+
+// =========================================================================
+// DASHBOARD
+// =========================================================================
+function renderDashboard() {
+  setTitle('Dashboard', new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' }));
+  const t = todayISO();
+  const low = S.products.filter(p => ['low', 'out'].includes(stockState(p)));
+  const open = S.quotations.filter(q => ['draft', 'sent'].includes(q.status));
+  const approvedVal = S.quotations.filter(q => q.status === 'approved').reduce((a, q) => a + calc(primary(q)).total, 0);
+  const upcoming = S.quotations.filter(q => q.status !== 'rejected' && !q.delivered && daysBetween(t, q.deliveryDate) >= -30 && daysBetween(t, q.deliveryDate) <= 14).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
+  const recent = [...S.quotations].sort((a, b) => latest(b).createdAt - latest(a).createdAt).slice(0, 5);
+  const kpi = (label, value, icon, hint, href, tone = 'bg-primary-50 text-primary-600') => `
+    <a href="${href}" class="card p-4 sm:p-5 hover:border-primary-200 transition-colors">
+      <div class="flex items-start justify-between"><p class="text-[13px] font-medium text-ink-500">${label}</p><span class="w-9 h-9 rounded-lg flex items-center justify-center ${tone}">${ic(icon)}</span></div>
+      <p class="mt-2 text-2xl font-semibold text-ink-900 num">${value}</p><p class="text-xs text-ink-500 mt-1">${hint}</p></a>`;
+  page(`
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div><h2 class="font-display text-3xl font-semibold text-ink-900">Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, Admin</h2><p class="text-sm text-ink-500 mt-0.5">Here's what's happening at the showroom.</p></div>
+      <div class="flex gap-2"><button class="btn-secondary" onclick="openProductForm()">${ic('plus')} Product</button><button class="btn-secondary" onclick="openCustomerForm()">${ic('user-plus')} Customer</button><a href="#/quotations/new" class="btn-primary">${ic('file-plus')} Quotation</a></div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      ${kpi('Products', S.products.length, 'armchair', `${S.categories.length} categories`, '#/products')}
+      ${kpi('Stock alerts', low.length, 'triangle-alert', `${low.filter(p => p.stock === 0).length} out of stock`, '#/inventory', 'bg-amber-50 text-warn')}
+      ${kpi('Open quotations', open.length, 'file-text', `${open.filter(q => q.status === 'draft').length} draft · ${open.filter(q => q.status === 'sent').length} sent`, '#/quotations')}
+      ${kpi('Approved value', money(approvedVal), 'badge-indian-rupee', `${S.quotations.filter(q => q.status === 'approved').length} approved quotations`, '#/quotations', 'bg-emerald-50 text-ok')}
+    </div>
+    <div class="grid lg:grid-cols-3 gap-4 mt-4">
+      <section class="card lg:col-span-2">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-line"><h3 class="font-semibold text-ink-900">Recent quotations</h3><a href="#/quotations" class="text-sm font-medium text-primary-600 hover:text-primary-700">View all</a></div>
+        <div class="divide-y divide-line/70">
+          ${recent.map(q => { const c = cust(q.customerId); return `
+          <a href="#/quotations/${q.id}" class="flex items-center gap-3 px-5 py-3 hover:bg-stone-50 transition-colors">
+            <span class="w-9 h-9 rounded-full bg-stone-100 text-ink-700 flex items-center justify-center text-xs font-semibold shrink-0">${initials(c?.name || '?')}</span>
+            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(c?.name)}</p><p class="text-xs text-ink-500">${q.number} · v${latest(q).no} · ${fmtDate(q.orderDate)}</p></div>
+            <div class="text-right"><p class="text-sm font-semibold text-ink-900 num">${money(calc(primary(q)).total)}</p><div class="mt-0.5">${pill(q.status)}</div></div>
+          </a>`; }).join('')}
+        </div>
+      </section>
+      <section class="card">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-line"><h3 class="font-semibold text-ink-900">Upcoming deliveries</h3><span class="text-xs text-ink-500">next 14 days</span></div>
+        <div class="divide-y divide-line/70">
+          ${upcoming.length ? upcoming.map(q => `
+          <a href="#/quotations/${q.id}" class="flex items-center gap-3 px-5 py-3 hover:bg-stone-50 transition-colors">
+            <div class="w-11 text-center shrink-0 rounded-lg border border-line py-1"><p class="text-[10px] uppercase text-ink-500 leading-none">${new Date(q.deliveryDate + 'T00:00').toLocaleString('en-IN', { month:'short' })}</p><p class="text-base font-semibold text-ink-900 leading-tight num">${new Date(q.deliveryDate + 'T00:00').getDate()}</p></div>
+            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(cust(q.customerId)?.name)}</p><p class="text-xs text-ink-500">${q.number}</p></div>${dueChip(q)}
+          </a>`).join('') : emptyState('truck', 'No deliveries soon', 'Nothing scheduled in the next 14 days.')}
+        </div>
+      </section>
+    </div>
+    <section class="card mt-4">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-line"><h3 class="font-semibold text-ink-900">Low stock</h3><a href="#/inventory" class="text-sm font-medium text-primary-600 hover:text-primary-700">Manage inventory</a></div>
+      ${low.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-line/70">${low.map(p => `
+        <a href="#/products/${p.id}" class="bg-white flex items-center gap-3 px-5 py-3 hover:bg-stone-50 transition-colors">
+          <img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-10 h-10 rounded-lg object-cover" alt="" />
+          <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(p.name)}</p><p class="text-xs text-ink-500">${p.code}</p></div>${stockPill(p)}</a>`).join('')}</div>`
+        : emptyState('package-check', 'Stock looks healthy', 'No tracked product is at or below its threshold.')}
+    </section>`);
+}
+
+// =========================================================================
+// PRODUCTS
+// =========================================================================
+const PF = { q: '', cat: '', stock: '', sort: 'new', view: 'grid' };
+function filteredProducts() {
+  const q = PF.q.toLowerCase();
+  let list = S.products.filter(p => (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)) && (!PF.cat || p.categoryId === PF.cat) && (!PF.stock || stockState(p) === PF.stock));
+  const s = { new: (a, b) => b.createdAt - a.createdAt, name: (a, b) => a.name.localeCompare(b.name), priceAsc: (a, b) => a.price - b.price, priceDesc: (a, b) => b.price - a.price }[PF.sort];
+  return list.sort(s);
+}
+function renderProducts() {
+  setTitle('Products', `${S.products.length} products across ${S.categories.length} categories`);
+  page(`
+    <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
+      <div class="relative flex-1 lg:max-w-sm">${ic('search', 'w-4 h-4 absolute left-3 top-3 text-ink-400')}<input id="pf-q" class="input pl-9" placeholder="Search by name or product code…" value="${esc(PF.q)}" /></div>
+      <div class="grid grid-cols-2 sm:flex gap-2">
+        <select id="pf-cat" class="input sm:w-44"><option value="">All categories</option>${S.categories.map(c => `<option value="${c.id}" ${PF.cat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <select id="pf-stock" class="input sm:w-36">${[['', 'Any stock'], ['in', 'In stock'], ['low', 'Low stock'], ['out', 'Out of stock'], ['none', 'Not tracked']].map(([v, l]) => `<option value="${v}" ${PF.stock === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select id="pf-sort" class="input sm:w-40">${[['new', 'Newest first'], ['name', 'Name A–Z'], ['priceAsc', 'Price: low → high'], ['priceDesc', 'Price: high → low']].map(([v, l]) => `<option value="${v}" ${PF.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <div class="flex bg-stone-100 rounded-lg p-0.5 h-10">
+          <button class="seg px-3 ${PF.view === 'grid' ? 'on' : ''}" onclick="PF.view='grid';renderProducts()" aria-label="Grid view">${ic('layout-grid', 'w-4 h-4 mx-auto')}</button>
+          <button class="seg px-3 ${PF.view === 'table' ? 'on' : ''}" onclick="PF.view='table';renderProducts()" aria-label="Table view">${ic('list', 'w-4 h-4 mx-auto')}</button>
+        </div>
+      </div>
+      <div class="flex gap-2 lg:ml-auto"><button class="btn-secondary flex-1 lg:flex-none" onclick="openCategories()">${ic('tags')} Categories</button><button class="btn-primary flex-1 lg:flex-none" onclick="openProductForm()">${ic('plus')} Add product</button></div>
+    </div>
+    <div id="pf-results"></div>`);
+  $('#pf-q').oninput = debounce(e => { PF.q = e.target.value; renderProductResults(); });
+  $('#pf-cat').onchange = e => { PF.cat = e.target.value; renderProductResults(); };
+  $('#pf-stock').onchange = e => { PF.stock = e.target.value; renderProductResults(); };
+  $('#pf-sort').onchange = e => { PF.sort = e.target.value; renderProductResults(); };
+  renderProductResults();
+}
+function renderProductResults() {
+  const list = filteredProducts(), el = $('#pf-results');
+  if (!list.length) { el.innerHTML = `<div class="card">${emptyState('search-x', 'No products found', 'Try a different search or clear the filters.', `<button class="btn-secondary" onclick="Object.assign(PF,{q:'',cat:'',stock:''});renderProducts()">Clear filters</button>`)}</div>`; icons(); return; }
+  if (PF.view === 'grid') {
+    el.innerHTML = `<p class="text-xs text-ink-500 mb-3">${list.length} result${list.length > 1 ? 's' : ''}</p><div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">${list.map(p => `
+      <a href="#/products/${p.id}" class="card overflow-hidden group hover:border-primary-200 hover:shadow-md transition-all duration-200">
+        <div class="aspect-[4/3] bg-stone-100 overflow-hidden relative"><img src="${p.images[0] || ph(initials(p.name), 30)}" alt="${esc(p.name)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
+          ${p.images.length > 1 ? `<span class="absolute bottom-2 right-2 chip bg-white/90 text-ink-700">${ic('images', 'w-3 h-3 mr-1')}${p.images.length}</span>` : ''}</div>
+        <div class="p-3 sm:p-4"><p class="text-[11px] font-medium text-ink-400 tracking-wide">${p.code} · ${esc(cat(p.categoryId)?.name || '—')}</p>
+          <p class="text-sm font-medium text-ink-900 mt-1 line-clamp-2 min-h-[40px]">${esc(p.name)}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2"><p class="font-semibold text-ink-900 num">${money(p.price)}</p>${stockPill(p)}</div></div>
+      </a>`).join('')}</div>`;
+  } else {
+    el.innerHTML = `<div class="card overflow-hidden"><div class="overflow-x-auto scroll-thin"><table class="w-full min-w-[720px]"><thead><tr><th class="th">Product</th><th class="th">Code</th><th class="th">Category</th><th class="th text-right">Price</th><th class="th">Stock</th><th class="th w-24"></th></tr></thead><tbody>
+      ${list.map(p => `<tr class="hover:bg-stone-50/70 transition-colors">
+        <td class="td"><a href="#/products/${p.id}" class="flex items-center gap-3"><img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-10 h-10 rounded-lg object-cover" alt="" /><span class="font-medium text-ink-900">${esc(p.name)}</span></a></td>
+        <td class="td text-ink-500">${p.code}</td><td class="td">${esc(cat(p.categoryId)?.name || '—')}</td><td class="td text-right font-medium text-ink-900 num">${money(p.price)}</td><td class="td">${stockPill(p)}</td>
+        <td class="td text-right"><button class="icon-btn" onclick="openProductForm('${p.id}')" aria-label="Edit">${ic('pencil')}</button></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  }
+  icons();
+}
+
+function renderProductDetail(id) {
+  const p = prod(id);
+  if (!p) { setTitle('Product not found'); page(`<div class="card">${emptyState('armchair', 'Product not found', 'It may have been deleted.', '<a href="#/products" class="btn-secondary">Back to products</a>')}</div>`); return; }
+  setTitle(p.name, p.code);
+  const moves = S.movements.filter(m => m.productId === id).sort((a, b) => b.at - a.at);
+  const usedIn = S.quotations.filter(q => q.versions.some(v => v.items.some(i => i.productId === id)));
+  const imgs = p.images.length ? p.images : [ph(initials(p.name), 30)];
+  page(`
+    <a href="#/products" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 mb-4">${ic('arrow-left')} Products</a>
+    <div class="grid lg:grid-cols-5 gap-4">
+      <div class="lg:col-span-2 card p-3">
+        <div class="aspect-[4/3] rounded-lg overflow-hidden bg-stone-100"><img id="pd-main" src="${imgs[0]}" class="w-full h-full object-cover" alt="${esc(p.name)}" /></div>
+        <div class="grid grid-cols-5 gap-2 mt-2">${imgs.map((s, i) => `<button class="aspect-square rounded-md overflow-hidden ring-2 ${i === 0 ? 'ring-primary-500' : 'ring-transparent'} hover:ring-primary-200 transition" onclick="$('#pd-main').src=this.querySelector('img').src;$$('[data-thumb]').forEach(b=>b.classList.replace('ring-primary-500','ring-transparent'));this.classList.replace('ring-transparent','ring-primary-500')" data-thumb><img src="${s}" class="w-full h-full object-cover" alt="" /></button>`).join('')}</div>
+      </div>
+      <div class="lg:col-span-3 space-y-4">
+        <div class="card p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><p class="text-xs font-medium text-ink-400 tracking-wide">${p.code}</p><h2 class="text-xl font-semibold text-ink-900 mt-1">${esc(p.name)}</h2><p class="text-sm text-ink-500 mt-1">${esc(cat(p.categoryId)?.name || 'Uncategorised')}</p></div>
+            <div class="flex gap-2"><button class="btn-secondary btn-sm" onclick="openProductForm('${p.id}')">${ic('pencil')} Edit</button><button class="btn-secondary btn-sm text-bad" onclick="deleteProduct('${p.id}')">${ic('trash-2')}</button></div>
+          </div>
+          <p class="text-3xl font-semibold text-ink-900 mt-4 num">${money(p.price)}</p>
+          ${p.notes ? `<p class="text-sm text-ink-700 mt-3 leading-relaxed">${esc(p.notes)}</p>` : ''}
+          <div class="mt-4 pt-4 border-t border-line flex flex-wrap gap-2"><a href="#/quotations/new" class="btn-primary btn-sm">${ic('file-plus')} Add to new quotation</a></div>
+        </div>
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 class="font-semibold text-ink-900">Inventory</h3><p class="text-sm text-ink-500 mt-0.5">${p.trackInventory ? `Low-stock alert at ${p.threshold} unit(s)` : 'Stock is not tracked for this product.'}</p></div>
+            ${p.trackInventory ? `<div class="flex items-center gap-3"><div class="text-right"><p class="text-2xl font-semibold text-ink-900 num">${p.stock}</p><p class="text-xs text-ink-500">in stock</p></div><button class="btn-primary btn-sm" onclick="openAdjust('${p.id}')">${ic('sliders-horizontal')} Adjust</button></div>` : `<button class="btn-secondary btn-sm" onclick="openEnableTracking('${p.id}')">${ic('boxes')} Enable tracking</button>`}
+          </div>
+          ${p.trackInventory ? `<div class="mt-4 border-t border-line pt-3"><p class="text-xs font-semibold uppercase tracking-wide text-ink-500 mb-2">Stock history</p>${movementsList(moves)}</div>` : ''}
+        </div>
+        <div class="card p-5"><h3 class="font-semibold text-ink-900 mb-2">Used in quotations</h3>
+          ${usedIn.length ? `<div class="divide-y divide-line/70">${usedIn.map(q => `<a href="#/quotations/${q.id}" class="flex items-center justify-between py-2.5 text-sm hover:text-primary-700"><span><span class="font-medium text-ink-900">${q.number}</span> · ${esc(cust(q.customerId)?.name)}</span>${pill(q.status)}</a>`).join('')}</div>` : '<p class="text-sm text-ink-500">Not used in any quotation yet.</p>'}
+        </div>
+      </div>
+    </div>`);
+}
+function movementsList(moves) {
+  if (!moves.length) return '<p class="text-sm text-ink-500">No movements yet.</p>';
+  return `<div class="divide-y divide-line/70">${moves.slice(0, 8).map(m => {
+    const d = m.after - m.before, tone = d > 0 ? 'text-ok' : d < 0 ? 'text-bad' : 'text-ink-500';
+    return `<div class="flex items-center gap-3 py-2 text-sm"><span class="w-7 h-7 rounded-full flex items-center justify-center ${d >= 0 ? 'bg-emerald-50' : 'bg-red-50'} ${tone}">${ic(d > 0 ? 'arrow-up' : d < 0 ? 'arrow-down' : 'equal', 'w-3.5 h-3.5')}</span>
+      <div class="flex-1 min-w-0"><p class="text-ink-900">${esc(m.reason)}${m.note ? ` <span class="text-ink-500">— ${esc(m.note)}</span>` : ''}</p><p class="text-xs text-ink-500">${fmtDateTime(m.at)}</p></div>
+      <p class="num font-medium ${tone}">${d > 0 ? '+' : ''}${d}</p><p class="num text-ink-500 w-14 text-right">→ ${m.after}</p></div>`;
+  }).join('')}</div>`;
+}
+
+// ----- product form -----
+let pfImages = [];
+function openProductForm(id) {
+  const p = id ? prod(id) : null;
+  pfImages = p ? [...p.images] : [];
+  const nextCode = 'AI-' + String(S.products.length + 1).padStart(3, '0');
+  openModal({
+    title: p ? 'Edit product' : 'Add product', size: 'sm:max-w-2xl',
+    body: `<form id="prodForm" class="space-y-4" novalidate>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="label" for="f-code">Product code *</label><input id="f-code" class="input" value="${esc(p?.code || nextCode)}" /></div>
+        <div><label class="label" for="f-cat">Category *</label><select id="f-cat" class="input"><option value="">Select category</option>${S.categories.map(c => `<option value="${c.id}" ${p?.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="sm:col-span-2"><label class="label" for="f-name">Product name *</label><input id="f-name" class="input" value="${esc(p?.name || '')}" placeholder="e.g. Teak Wood Colonial Armchair" autofocus /></div>
+        <div><label class="label" for="f-price">Price (₹) *</label><input id="f-price" type="number" min="0" step="0.01" class="input num" value="${p?.price ?? ''}" placeholder="0.00" /></div>
+        <div><label class="label" for="f-notes">Details <span class="text-ink-400 font-normal">(optional)</span></label><input id="f-notes" class="input" value="${esc(p?.notes || '')}" placeholder="Material, size, era…" /></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1.5"><span class="label mb-0">Images</span><span class="text-xs text-ink-500">Up to 5 · first is the cover</span></div>
+        <div id="pf-imgs" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+      </div>
+      ${p ? '' : `<div class="rounded-xl border border-line p-4">
+        <label class="flex items-start gap-3 cursor-pointer"><input id="f-track" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#7A4B2C]" onchange="$('#f-inv').classList.toggle('hidden',!this.checked)" />
+          <span><span class="block text-sm font-medium text-ink-900">Track inventory for this product</span><span class="block text-xs text-ink-500 mt-0.5">Optional — you can save without stock and enable it later.</span></span></label>
+        <div id="f-inv" class="hidden grid grid-cols-2 gap-4 mt-4">
+          <div><label class="label" for="f-stock">Opening stock</label><input id="f-stock" type="number" min="0" class="input num" value="1" /></div>
+          <div><label class="label" for="f-th">Low-stock alert at</label><input id="f-th" type="number" min="0" class="input num" value="${S.settings.defaultThreshold}" /></div>
+        </div></div>`}
+      <p id="pf-err" class="hidden text-sm text-bad"></p>
+    </form>`,
+    footer: `<button class="btn-secondary" data-close>Cancel</button><button class="btn-primary" onclick="saveProduct('${id || ''}')">${p ? 'Save changes' : 'Add product'}</button>`,
+    onMount: () => renderPfImages()
+  });
+}
+function renderPfImages() {
+  const el = $('#pf-imgs'); if (!el) return;
+  el.innerHTML = pfImages.map((s, i) => `<div class="relative aspect-square rounded-lg overflow-hidden border border-line group">
+      <img src="${s}" class="w-full h-full object-cover" alt="" />
+      ${i === 0 ? '<span class="absolute top-1 left-1 chip bg-white/95 text-ink-700 text-[10px]">Cover</span>' : `<button type="button" class="absolute top-1 left-1 chip bg-white/95 text-ink-700 text-[10px] opacity-0 group-hover:opacity-100 sm:opacity-0 max-sm:opacity-100 transition" onclick="pfImages.unshift(pfImages.splice(${i},1)[0]);renderPfImages()">Set cover</button>`}
+      <button type="button" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/95 text-ink-700 hover:text-bad flex items-center justify-center" onclick="pfImages.splice(${i},1);renderPfImages()" aria-label="Remove image">${ic('x', 'w-3.5 h-3.5')}</button></div>`).join('')
+    + (pfImages.length < 5 ? `<label class="aspect-square rounded-lg border-2 border-dashed border-line hover:border-primary-200 hover:bg-primary-50/40 flex flex-col items-center justify-center gap-1 text-ink-500 cursor-pointer transition-colors">${ic('image-plus', 'w-5 h-5')}<span class="text-xs">Add</span><input type="file" accept="image/*" multiple class="hidden" onchange="addPfImages(this.files)" /></label>` : '');
+  icons();
+}
+function resizeImage(file, max = 800) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .78)); }; img.onerror = rej; img.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+async function addPfImages(files) {
+  const room = 5 - pfImages.length, arr = [...files].filter(f => f.type.startsWith('image/'));
+  if (arr.length > room) toast(`Only ${room} more image${room === 1 ? '' : 's'} allowed (max 5)`, 'warn');
+  for (const f of arr.slice(0, room)) { if (f.size > 5 * 1024 * 1024) { toast(`${f.name} is larger than 5 MB`, 'warn'); continue; } try { pfImages.push(await resizeImage(f)); } catch (e) { toast('Could not read image', 'bad'); } }
+  renderPfImages();
+}
+function saveProduct(id) {
+  const code = $('#f-code').value.trim(), name = $('#f-name').value.trim(), categoryId = $('#f-cat').value, price = parseFloat($('#f-price').value), notes = $('#f-notes').value.trim();
+  const err = m => { const e = $('#pf-err'); e.textContent = m; e.classList.remove('hidden'); };
+  if (!code || !name || !categoryId || isNaN(price)) return err('Please fill in code, name, category and price.');
+  if (price < 0) return err('Price cannot be negative.');
+  if (S.products.some(p => p.code.toLowerCase() === code.toLowerCase() && p.id !== id)) return err(`Product code "${code}" already exists.`);
+  if (id) { Object.assign(prod(id), { code, name, categoryId, price, notes, images: [...pfImages] }); toast('Product updated'); }
+  else {
+    const track = $('#f-track').checked, stock = Math.max(0, parseInt($('#f-stock').value) || 0), threshold = Math.max(0, parseInt($('#f-th').value) || 0);
+    const np = { id: uid(), code, name, categoryId, price, notes, images: [...pfImages], trackInventory: track, stock: track ? stock : 0, threshold, createdAt: Date.now() };
+    S.products.push(np);
+    if (track) S.movements.push({ id: uid(), productId: np.id, type: 'add', qty: stock, before: 0, after: stock, reason: 'Opening stock', note: '', at: Date.now() });
+    toast(track ? 'Product added with inventory' : 'Product added (inventory not tracked)');
+  }
+  save(); closeModal(); router();
+}
+function deleteProduct(id) {
+  const p = prod(id), used = S.quotations.some(q => q.versions.some(v => v.items.some(i => i.productId === id)));
+  confirmDialog(`Delete <b>${esc(p.name)}</b>?${used ? '<br><br>This product appears in quotations — they keep their own copy of its details.' : ''}`, () => {
+    S.products = S.products.filter(x => x.id !== id); S.movements = S.movements.filter(m => m.productId !== id); save(); toast('Product deleted'); location.hash = '#/products';
+  });
+}
+
+// ----- categories -----
+function openCategories() {
+  const render = () => `<div class="space-y-2">${S.categories.map(c => { const n = S.products.filter(p => p.categoryId === c.id).length; return `
+    <div class="flex items-center gap-2"><input class="input" value="${esc(c.name)}" onchange="renameCategory('${c.id}',this.value)" aria-label="Category name" />
+      <span class="text-xs text-ink-500 w-20 text-right shrink-0">${n} item${n === 1 ? '' : 's'}</span>
+      <button class="icon-btn hover:text-bad" onclick="deleteCategory('${c.id}')" aria-label="Delete category" ${n ? 'disabled data-tip="Has products" style="opacity:.4"' : ''}>${ic('trash-2')}</button></div>`; }).join('')}</div>
+    <form class="flex gap-2 mt-4 pt-4 border-t border-line" onsubmit="event.preventDefault();addCategory()"><input id="newCat" class="input" placeholder="New category name" /><button class="btn-primary">${ic('plus')} Add</button></form>`;
+  window.__refreshCats = () => { const b = $('#modal-root').lastElementChild?.querySelector('[data-body]'); if (b) { b.innerHTML = render(); icons(); } };
+  openModal({ title: 'Manage categories', body: render(), footer: `<button class="btn-secondary" data-close onclick="setTimeout(router)">Done</button>` });
+}
+function addCategory() { const v = $('#newCat').value.trim(); if (!v) return; if (S.categories.some(c => c.name.toLowerCase() === v.toLowerCase())) return toast('Category already exists', 'warn'); S.categories.push({ id: uid(), name: v }); save(); __refreshCats(); toast('Category added'); }
+function renameCategory(id, v) { v = v.trim(); if (!v) return; cat(id).name = v; save(); toast('Category renamed'); }
+function deleteCategory(id) { if (S.products.some(p => p.categoryId === id)) return; S.categories = S.categories.filter(c => c.id !== id); save(); __refreshCats(); toast('Category deleted'); }
+
+// =========================================================================
+// INVENTORY
+// =========================================================================
+const IF = { q: '', status: 'all' };
+function renderInventory() {
+  const tracked = S.products.filter(p => p.trackInventory);
+  const cnt = s => S.products.filter(p => stockState(p) === s).length;
+  setTitle('Inventory', `${tracked.length} tracked · ${tracked.reduce((a, p) => a + p.stock, 0)} units in stock`);
+  const card = (k, label, n, icon, tone) => `<button onclick="IF.status='${k}';renderInventory()" class="card p-4 text-left transition-colors ${IF.status === k ? 'border-primary-500 ring-2 ring-primary-500/15' : 'hover:border-primary-200'}">
+    <div class="flex items-center justify-between"><span class="text-[13px] font-medium text-ink-500">${label}</span><span class="${tone}">${ic(icon)}</span></div><p class="text-2xl font-semibold text-ink-900 mt-1 num">${n}</p></button>`;
+  page(`
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+      ${card('all', 'All products', S.products.length, 'boxes', 'text-ink-500')}${card('in', 'In stock', cnt('in'), 'circle-check', 'text-ok')}
+      ${card('low', 'Low stock', cnt('low'), 'triangle-alert', 'text-warn')}${card('out', 'Out of stock', cnt('out'), 'circle-x', 'text-bad')}
+      <div class="col-span-2 lg:col-span-1">${card('none', 'Not tracked', cnt('none'), 'circle-dashed', 'text-ink-400')}</div>
+    </div>
+    <div class="card overflow-hidden">
+      <div class="p-3 sm:p-4 border-b border-line flex flex-col sm:flex-row gap-2 sm:items-center">
+        <div class="relative sm:w-80">${ic('search', 'w-4 h-4 absolute left-3 top-3 text-ink-400')}<input id="if-q" class="input pl-9" placeholder="Search product or code…" value="${esc(IF.q)}" /></div>
+        <p class="text-xs text-ink-500 sm:ml-auto">Low stock = at or below each product's alert threshold</p>
+      </div>
+      <div id="inv-results"></div>
+    </div>`);
+  $('#if-q').oninput = debounce(e => { IF.q = e.target.value; renderInvResults(); });
+  renderInvResults();
+}
+function renderInvResults() {
+  const q = IF.q.toLowerCase();
+  const list = S.products.filter(p => (IF.status === 'all' || stockState(p) === IF.status) && (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)))
+    .sort((a, b) => ({ out: 0, low: 1, in: 2, none: 3 }[stockState(a)] - { out: 0, low: 1, in: 2, none: 3 }[stockState(b)]));
+  const actions = p => p.trackInventory ? `<button class="btn-secondary btn-sm" onclick="openAdjust('${p.id}')">${ic('sliders-horizontal')} Adjust</button>` : `<button class="btn-ghost btn-sm" onclick="openEnableTracking('${p.id}')">${ic('plus')} Track</button>`;
+  $('#inv-results').innerHTML = !list.length ? emptyState('package-search', 'No matching products', 'Change the filter or search term.') : `
+    <div class="hidden md:block overflow-x-auto scroll-thin"><table class="w-full"><thead><tr><th class="th">Product</th><th class="th">Category</th><th class="th text-right">Current stock</th><th class="th text-right">Alert at</th><th class="th">Status</th><th class="th"></th></tr></thead><tbody>
+      ${list.map(p => `<tr class="hover:bg-stone-50/70 transition-colors">
+        <td class="td"><a href="#/products/${p.id}" class="flex items-center gap-3"><img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-9 h-9 rounded-md object-cover" alt="" /><span><span class="block font-medium text-ink-900">${esc(p.name)}</span><span class="text-xs text-ink-500">${p.code}</span></span></a></td>
+        <td class="td">${esc(cat(p.categoryId)?.name || '—')}</td>
+        <td class="td text-right num font-semibold text-ink-900">${p.trackInventory ? p.stock : '—'}</td><td class="td text-right num text-ink-500">${p.trackInventory ? p.threshold : '—'}</td>
+        <td class="td">${stockPill(p)}</td><td class="td text-right">${actions(p)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="md:hidden divide-y divide-line/70">${list.map(p => `<div class="flex items-center gap-3 p-3">
+      <img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-12 h-12 rounded-lg object-cover" alt="" />
+      <a href="#/products/${p.id}" class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(p.name)}</p><p class="text-xs text-ink-500 mb-1">${p.code}</p>${stockPill(p)}</a>${actions(p)}</div>`).join('')}</div>`;
+  icons();
+}
+function openAdjust(id) {
+  const p = prod(id);
+  window.__adj = { type: 'add' };
+  const preview = () => { const q = Math.max(0, parseInt($('#a-qty').value) || 0), t = __adj.type; const n = t === 'add' ? p.stock + q : t === 'remove' ? p.stock - q : q; const el = $('#a-prev');
+    el.innerHTML = n < 0 ? `<span class="text-bad">Cannot remove more than ${p.stock} in stock</span>` : `New stock: <b class="text-ink-900 num">${n}</b>${n <= p.threshold ? ' <span class="text-warn">· below alert level</span>' : ''}`; return n; };
+  window.__adjPrev = preview;
+  openModal({
+    title: 'Adjust stock', size: 'sm:max-w-md',
+    body: `<div class="flex items-center gap-3 mb-4 p-3 rounded-lg bg-stone-50"><img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-11 h-11 rounded-md object-cover" alt="" /><div class="min-w-0"><p class="text-sm font-medium text-ink-900 truncate">${esc(p.name)}</p><p class="text-xs text-ink-500">Current stock: <b class="num">${p.stock}</b></p></div></div>
+      <div class="flex bg-stone-100 rounded-lg p-1 mb-4" role="radiogroup">${[['add', 'Add'], ['remove', 'Remove'], ['set', 'Set exact']].map(([k, l]) => `<button type="button" class="seg ${k === 'add' ? 'on' : ''}" data-adj="${k}" onclick="__adj.type='${k}';$$('[data-adj]').forEach(b=>b.classList.toggle('on',b.dataset.adj==='${k}'));$('#a-qlabel').textContent='${k === 'set' ? 'New stock quantity' : 'Quantity'}';__adjPrev()">${l}</button>`).join('')}</div>
+      <div class="grid grid-cols-2 gap-4"><div><label id="a-qlabel" class="label" for="a-qty">Quantity</label><input id="a-qty" type="number" min="0" class="input num" value="1" oninput="__adjPrev()" autofocus /></div>
+        <div><label class="label" for="a-reason">Reason</label><select id="a-reason" class="input">${['Purchase', 'Sale', 'Damage', 'Correction', 'Return', 'Other'].map(r => `<option>${r}</option>`).join('')}</select></div>
+        <div class="col-span-2"><label class="label" for="a-note">Note <span class="text-ink-400 font-normal">(optional)</span></label><input id="a-note" class="input" placeholder="e.g. Bill no. 2231" /></div></div>
+      <p id="a-prev" class="text-sm text-ink-500 mt-4"></p>`,
+    footer: `<button class="btn-secondary" data-close>Cancel</button><button class="btn-primary" onclick="saveAdjust('${id}')">Update stock</button>`,
+    onMount: () => preview()
+  });
+}
+function saveAdjust(id) {
+  const p = prod(id), n = __adjPrev();
+  if (n < 0) return toast('Stock cannot go below zero', 'bad');
+  if (n === p.stock && __adj.type !== 'set') return toast('Enter a quantity greater than 0', 'warn');
+  S.movements.push({ id: uid(), productId: id, type: __adj.type, qty: Math.abs(n - p.stock), before: p.stock, after: n, reason: $('#a-reason').value, note: $('#a-note').value.trim(), at: Date.now() });
+  p.stock = n; save(); closeModal(); toast(`Stock updated to ${n}`); router();
+}
+function openEnableTracking(id) {
+  const p = prod(id);
+  openModal({ title: 'Enable inventory tracking', size: 'sm:max-w-md',
+    body: `<p class="text-sm text-ink-500 mb-4">Start tracking stock for <b class="text-ink-900">${esc(p.name)}</b>.</p>
+      <div class="grid grid-cols-2 gap-4"><div><label class="label" for="e-stock">Opening stock</label><input id="e-stock" type="number" min="0" class="input num" value="1" autofocus /></div><div><label class="label" for="e-th">Low-stock alert at</label><input id="e-th" type="number" min="0" class="input num" value="${S.settings.defaultThreshold}" /></div></div>`,
+    footer: `<button class="btn-secondary" data-close>Cancel</button><button class="btn-primary" onclick="enableTracking('${id}')">Enable</button>` });
+}
+function enableTracking(id) {
+  const p = prod(id), s = Math.max(0, parseInt($('#e-stock').value) || 0);
+  Object.assign(p, { trackInventory: true, stock: s, threshold: Math.max(0, parseInt($('#e-th').value) || 0) });
+  S.movements.push({ id: uid(), productId: id, type: 'add', qty: s, before: 0, after: s, reason: 'Opening stock', note: '', at: Date.now() });
+  save(); closeModal(); toast('Inventory tracking enabled'); router();
+}
+
+// =========================================================================
+// CUSTOMERS
+// =========================================================================
+const CF = { q: '' };
+function filteredCustomers() {
+  const q = CF.q.toLowerCase();
+  return S.customers.filter(c => !q || [c.name, c.company, c.phone, c.email, c.city].some(v => (v || '').toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+}
+function renderCustomers() {
+  setTitle('Customers', `${S.customers.length} customers`);
+  page(`
+    <div class="flex flex-col sm:flex-row gap-2 sm:items-center mb-4">
+      <div class="relative sm:w-80">${ic('search', 'w-4 h-4 absolute left-3 top-3 text-ink-400')}<input id="cf-q" class="input pl-9" placeholder="Search name, phone, email, city…" value="${esc(CF.q)}" /></div>
+      <div class="flex gap-2 sm:ml-auto">
+        <button class="btn-secondary flex-1 sm:flex-none" onclick="exportCustomersPDF()">${ic('file-down')} PDF</button>
+        <button class="btn-secondary flex-1 sm:flex-none" onclick="exportCustomersXLSX()">${ic('file-spreadsheet')} Excel</button>
+        <button class="btn-primary flex-1 sm:flex-none" onclick="openCustomerForm()">${ic('user-plus')} Add customer</button>
+      </div>
+    </div>
+    <div id="cus-results" class="card overflow-hidden"></div>`);
+  $('#cf-q').oninput = debounce(e => { CF.q = e.target.value; renderCusResults(); });
+  renderCusResults();
+}
+function renderCusResults() {
+  const list = filteredCustomers(), qc = id => S.quotations.filter(q => q.customerId === id).length;
+  $('#cus-results').innerHTML = !list.length ? emptyState('users', 'No customers found', CF.q ? 'Try another search term.' : 'Add your first customer to get started.', `<button class="btn-primary" onclick="openCustomerForm()">${ic('user-plus')} Add customer</button>`) : `
+    <div class="hidden md:block overflow-x-auto scroll-thin"><table class="w-full"><thead><tr><th class="th">Customer</th><th class="th">Phone</th><th class="th">Email</th><th class="th">City</th><th class="th text-right">Quotations</th><th class="th"></th></tr></thead><tbody>
+      ${list.map(c => `<tr class="hover:bg-stone-50/70 transition-colors cursor-pointer" onclick="location.hash='#/customers/${c.id}'">
+        <td class="td"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-accent-100 text-accent-600 flex items-center justify-center text-xs font-semibold shrink-0">${initials(c.name)}</span><span><span class="block font-medium text-ink-900">${esc(c.name)}</span>${c.company ? `<span class="text-xs text-ink-500">${esc(c.company)}</span>` : ''}</span></div></td>
+        <td class="td num">${esc(c.phone)}</td><td class="td text-ink-500">${esc(c.email || '—')}</td><td class="td">${esc(c.city || '—')}</td><td class="td text-right num">${qc(c.id)}</td>
+        <td class="td text-right" onclick="event.stopPropagation()"><button class="icon-btn" onclick="openCustomerForm('${c.id}')" aria-label="Edit">${ic('pencil')}</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="md:hidden divide-y divide-line/70">${list.map(c => `<a href="#/customers/${c.id}" class="flex items-center gap-3 p-4">
+      <span class="w-10 h-10 rounded-full bg-accent-100 text-accent-600 flex items-center justify-center text-sm font-semibold shrink-0">${initials(c.name)}</span>
+      <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(c.name)}</p><p class="text-xs text-ink-500 truncate">${esc(c.phone)}${c.city ? ' · ' + esc(c.city) : ''}</p></div>
+      <span class="text-xs text-ink-500">${qc(c.id)} quotes</span>${ic('chevron-right', 'w-4 h-4 text-ink-400')}</a>`).join('')}</div>`;
+  icons();
+}
+function renderCustomerDetail(id) {
+  const c = cust(id);
+  if (!c) { setTitle('Customer not found'); page(`<div class="card">${emptyState('user-x', 'Customer not found', '', '<a href="#/customers" class="btn-secondary">Back</a>')}</div>`); return; }
+  setTitle(c.name, c.company || 'Customer');
+  const qs = S.quotations.filter(q => q.customerId === id).sort((a, b) => b.orderDate.localeCompare(a.orderDate));
+  const approved = qs.filter(q => q.status === 'approved').reduce((a, q) => a + calc(primary(q)).total, 0);
+  const row = (icon, v) => v ? `<div class="flex gap-3 text-sm py-1.5">${ic(icon, 'w-4 h-4 mt-0.5 text-ink-400 shrink-0')}<span class="text-ink-700">${v}</span></div>` : '';
+  page(`
+    <a href="#/customers" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 mb-4">${ic('arrow-left')} Customers</a>
+    <div class="grid lg:grid-cols-3 gap-4">
+      <div class="card p-5 h-fit">
+        <div class="flex items-start gap-3"><span class="w-12 h-12 rounded-full bg-accent-100 text-accent-600 flex items-center justify-center font-semibold">${initials(c.name)}</span>
+          <div class="min-w-0 flex-1"><h2 class="text-lg font-semibold text-ink-900">${esc(c.name)}</h2>${c.company ? `<p class="text-sm text-ink-500">${esc(c.company)}</p>` : ''}</div>
+          <button class="icon-btn" onclick="openCustomerForm('${c.id}')" aria-label="Edit">${ic('pencil')}</button></div>
+        <div class="mt-4 pt-3 border-t border-line">
+          ${row('phone', esc(c.phone))}${row('phone-forwarded', esc(c.altPhone))}${row('mail', esc(c.email))}
+          ${row('map-pin', [c.address, c.city, c.state, c.pincode].filter(Boolean).map(esc).join(', '))}${row('receipt', c.gstin ? 'GSTIN ' + esc(c.gstin) : '')}${row('sticky-note', esc(c.notes))}
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4"><div class="rounded-lg bg-stone-50 p-3"><p class="text-xs text-ink-500">Quotations</p><p class="text-lg font-semibold text-ink-900 num">${qs.length}</p></div><div class="rounded-lg bg-stone-50 p-3"><p class="text-xs text-ink-500">Approved</p><p class="text-lg font-semibold text-ink-900 num">${money(approved)}</p></div></div>
+        <div class="flex gap-2 mt-4"><a href="#/quotations/new?customer=${c.id}" class="btn-primary flex-1">${ic('file-plus')} New quotation</a><button class="btn-secondary text-bad" onclick="deleteCustomer('${c.id}')" aria-label="Delete">${ic('trash-2')}</button></div>
+      </div>
+      <div class="card lg:col-span-2 overflow-hidden h-fit">
+        <div class="px-5 py-4 border-b border-line"><h3 class="font-semibold text-ink-900">Quotation history</h3></div>
+        ${qs.length ? qs.map(q => `<a href="#/quotations/${q.id}" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 border-b border-line/70 last:border-0 hover:bg-stone-50 transition-colors">
+          <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900">${q.number} <span class="text-ink-400 font-normal">· ${q.versions.length} version${q.versions.length > 1 ? 's' : ''}${q.finalVersion ? ` · final v${q.finalVersion}` : ''}</span></p><p class="text-xs text-ink-500">Ordered ${fmtDate(q.orderDate)} · Delivery ${fmtDate(q.deliveryDate)}</p></div>
+          <p class="text-sm font-semibold text-ink-900 num">${money(calc(primary(q)).total)}</p>${pill(q.status)}</a>`).join('')
+          : emptyState('file-text', 'No quotations yet', 'Create the first quotation for this customer.', `<a href="#/quotations/new?customer=${c.id}" class="btn-primary">${ic('file-plus')} New quotation</a>`)}
+      </div>
+    </div>`);
+}
+function openCustomerForm(id, onSaved) {
+  const c = id ? cust(id) : {};
+  const f = (k, l, ph = '', type = 'text', span = '') => `<div class="${span}"><label class="label" for="cf-${k}">${l}</label><input id="cf-${k}" type="${type}" class="input" value="${esc(c[k] || '')}" placeholder="${ph}" /></div>`;
+  window.__cusSaved = onSaved;
+  openModal({ title: id ? 'Edit customer' : 'Add customer', size: 'sm:max-w-2xl',
+    body: `<div class="grid sm:grid-cols-2 gap-4">
+      ${f('name', 'Full name *', 'e.g. Rajesh Mehta')}${f('company', 'Company <span class="text-ink-400 font-normal">(optional)</span>', 'Business name')}
+      ${f('phone', 'Phone (WhatsApp) *', '+91 98xxx xxxxx', 'tel')}${f('altPhone', 'Alternate phone', '', 'tel')}
+      ${f('email', 'Email', 'name@example.com', 'email')}${f('gstin', 'GSTIN', '24ABCDE1234F1Z5')}
+      ${f('address', 'Address', 'House / street / area', 'text', 'sm:col-span-2')}
+      ${f('city', 'City')}<div class="grid grid-cols-2 gap-4">${f('state', 'State')}${f('pincode', 'Pincode')}</div>
+      <div class="sm:col-span-2"><label class="label" for="cf-notes">Notes</label><textarea id="cf-notes" rows="2" class="input" placeholder="Preferences, references…">${esc(c.notes || '')}</textarea></div>
+    </div><p id="cf-err" class="hidden text-sm text-bad mt-3"></p>`,
+    footer: `<button class="btn-secondary" data-close>Cancel</button><button class="btn-primary" onclick="saveCustomer('${id || ''}')">${id ? 'Save changes' : 'Add customer'}</button>` });
+}
+function saveCustomer(id) {
+  const keys = ['name', 'company', 'phone', 'altPhone', 'email', 'gstin', 'address', 'city', 'state', 'pincode', 'notes'];
+  const d = Object.fromEntries(keys.map(k => [k, $('#cf-' + k).value.trim()]));
+  const err = m => { const e = $('#cf-err'); e.textContent = m; e.classList.remove('hidden'); };
+  if (!d.name || !d.phone) return err('Name and phone are required.');
+  if (d.phone.replace(/\D/g, '').length < 10) return err('Enter a valid phone number (at least 10 digits).');
+  if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return err('Enter a valid email address.');
+  let saved;
+  if (id) { saved = Object.assign(cust(id), d); toast('Customer updated'); }
+  else { saved = { id: uid(), ...d, createdAt: Date.now() }; S.customers.push(saved); toast('Customer added'); }
+  save(); closeModal();
+  if (window.__cusSaved) { const cb = window.__cusSaved; window.__cusSaved = null; cb(saved); } else router();
+}
+function deleteCustomer(id) {
+  if (S.quotations.some(q => q.customerId === id)) return toast('This customer has quotations and cannot be deleted', 'warn');
+  confirmDialog(`Delete <b>${esc(cust(id).name)}</b>? This cannot be undone.`, () => { S.customers = S.customers.filter(c => c.id !== id); save(); toast('Customer deleted'); location.hash = '#/customers'; });
+}
+function customerRows() { return filteredCustomers().map(c => ({ Name: c.name, Company: c.company || '', Phone: c.phone, Email: c.email || '', Address: c.address || '', City: c.city || '', State: c.state || '', Pincode: c.pincode || '', GSTIN: c.gstin || '', Quotations: S.quotations.filter(q => q.customerId === c.id).length })); }
+function exportCustomersXLSX() {
+  if (!window.XLSX) return toast('Excel library failed to load', 'bad');
+  const rows = customerRows(), ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [22, 24, 18, 28, 32, 14, 14, 10, 18, 11].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Customers');
+  XLSX.writeFile(wb, `customers-${todayISO()}.xlsx`); toast(`Exported ${rows.length} customers to Excel`);
+}
+function exportCustomersPDF() {
+  if (!window.jspdf) return toast('PDF library failed to load', 'bad');
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }), rows = customerRows();
+  doc.setFont('times', 'bold'); doc.setFontSize(18); doc.setTextColor(31, 26, 23); doc.text(S.settings.company.name, 40, 44);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(122, 112, 104); doc.text(`Customer list · ${rows.length} records · ${fmtDate(todayISO())}`, 40, 60);
+  doc.autoTable({ startY: 76, head: [['Name', 'Company', 'Phone', 'Email', 'City', 'State', 'Quotes']], body: rows.map(r => [r.Name, r.Company, r.Phone, r.Email, r.City, r.State, r.Quotations]),
+    styles: { fontSize: 9, cellPadding: 6, textColor: [61, 53, 48] }, headStyles: { fillColor: [122, 75, 44], textColor: 255 }, alternateRowStyles: { fillColor: [250, 248, 245] }, columnStyles: { 6: { halign: 'right' } }, margin: { left: 40, right: 40 } });
+  doc.save(`customers-${todayISO()}.pdf`); toast(`Exported ${rows.length} customers to PDF`);
+}
+
+// =========================================================================
+// QUOTATIONS — list
+// =========================================================================
+const QF = { q: '', status: 'all', due: false };
+function renderQuotations() {
+  setTitle('Quotations', `${S.quotations.length} quotations`);
+  const count = s => s === 'all' ? S.quotations.length : S.quotations.filter(q => q.status === s).length;
+  page(`
+    <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
+      <div class="flex gap-1 overflow-x-auto scroll-thin -mx-1 px-1">${['all', 'draft', 'sent', 'approved', 'rejected'].map(s => `<button onclick="QF.status='${s}';renderQuotations()" class="h-9 px-3 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${QF.status === s ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-stone-100'}">${cap(s)} <span class="ml-1 text-xs ${QF.status === s ? 'text-white/70' : 'text-ink-400'}">${count(s)}</span></button>`).join('')}</div>
+      <div class="flex gap-2 lg:ml-auto">
+        <div class="relative flex-1 lg:w-64">${ic('search', 'w-4 h-4 absolute left-3 top-3 text-ink-400')}<input id="qf-q" class="input pl-9" placeholder="Number or customer…" value="${esc(QF.q)}" /></div>
+        <label class="btn-secondary cursor-pointer select-none ${QF.due ? 'border-primary-500 text-primary-700 bg-primary-50' : ''}"><input type="checkbox" class="hidden" ${QF.due ? 'checked' : ''} onchange="QF.due=this.checked;renderQuotations()" />${ic('truck')}<span class="hidden sm:inline">Due soon</span></label>
+        <a href="#/quotations/new" class="btn-primary">${ic('plus')}<span class="hidden sm:inline">New quotation</span></a>
+      </div>
+    </div>
+    <div id="q-results" class="card overflow-hidden"></div>`);
+  $('#qf-q').oninput = debounce(e => { QF.q = e.target.value; renderQResults(); });
+  renderQResults();
+}
+function renderQResults() {
+  const q = QF.q.toLowerCase(), t = todayISO();
+  const list = S.quotations.filter(x => (QF.status === 'all' || x.status === QF.status) && (!q || x.number.toLowerCase().includes(q) || (cust(x.customerId)?.name || '').toLowerCase().includes(q))
+    && (!QF.due || (x.status !== 'rejected' && !x.delivered && daysBetween(t, x.deliveryDate) <= +S.settings.reminderDays))).sort((a, b) => b.number.localeCompare(a.number));
+  $('#q-results').innerHTML = !list.length ? emptyState('file-search', 'No quotations found', 'Adjust the filters or create a new quotation.', `<a href="#/quotations/new" class="btn-primary">${ic('plus')} New quotation</a>`) : `
+    <div class="hidden md:block overflow-x-auto scroll-thin"><table class="w-full"><thead><tr><th class="th">Quotation</th><th class="th">Customer</th><th class="th">Order date</th><th class="th">Delivery</th><th class="th">Version</th><th class="th text-right">Total</th><th class="th">Status</th></tr></thead><tbody>
+      ${list.map(x => `<tr class="hover:bg-stone-50/70 transition-colors cursor-pointer" onclick="location.hash='#/quotations/${x.id}'">
+        <td class="td font-medium text-ink-900">${x.number}</td><td class="td">${esc(cust(x.customerId)?.name)}</td><td class="td text-ink-500">${fmtDate(x.orderDate)}</td>
+        <td class="td"><div class="flex items-center gap-2"><span class="text-ink-500">${fmtDate(x.deliveryDate)}</span>${dueChip(x)}</div></td>
+        <td class="td"><span class="text-ink-700">v${latest(x).no}</span>${x.finalVersion ? `<span class="ml-1.5 chip bg-accent-100 text-accent-600">${ic('star', 'w-3 h-3 mr-0.5')}v${x.finalVersion}</span>` : ''}</td>
+        <td class="td text-right font-semibold text-ink-900 num">${money(calc(primary(x)).total)}</td><td class="td">${pill(x.status)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="md:hidden divide-y divide-line/70">${list.map(x => `<a href="#/quotations/${x.id}" class="block p-4">
+      <div class="flex items-center justify-between gap-2"><p class="text-sm font-semibold text-ink-900">${x.number} <span class="font-normal text-ink-400">v${latest(x).no}</span></p>${pill(x.status)}</div>
+      <p class="text-sm text-ink-700 mt-1">${esc(cust(x.customerId)?.name)}</p>
+      <div class="flex items-center justify-between mt-2"><div class="flex items-center gap-2 text-xs text-ink-500">${ic('truck', 'w-3.5 h-3.5')}${fmtDate(x.deliveryDate)} ${dueChip(x)}</div><p class="font-semibold text-ink-900 num">${money(calc(primary(x)).total)}</p></div></a>`).join('')}</div>`;
+  icons();
+}
+
+// =========================================================================
+// QUOTATIONS — builder (new / edit)
+// =========================================================================
+let QB = null;
+function renderQuoteBuilder(qid, presetCustomer, fromId) {
+  const q = qid ? quote(qid) : null;
+  if (qid && !q) { location.hash = '#/quotations'; return; }
+  if (q && ['approved', 'rejected'].includes(q.status)) { toast('Reopen this quotation to edit it', 'warn'); location.hash = `#/quotations/${qid}`; return; }
+  const src = q ? latest(q) : fromId && quote(fromId) ? primary(quote(fromId)) : null;
+  QB = {
+    qid, customerId: q?.customerId || presetCustomer || (fromId ? quote(fromId)?.customerId : '') || '',
+    orderDate: q?.orderDate || todayISO(), deliveryDate: q?.deliveryDate || addDays(todayISO(), 15),
+    items: src ? src.items.map(i => ({ ...i, id: uid() })) : [],
+    discountType: src?.discountType || 'percent', discountValue: src?.discountValue || 0,
+    taxEnabled: src ? src.taxEnabled : S.settings.taxDefault, taxRate: src?.taxRate || S.settings.taxRate, notes: src ? src.notes : S.settings.terms
+  };
+  const willVersion = q && q.status !== 'draft';
+  setTitle(q ? `Edit ${q.number}` : 'New quotation', q ? `Currently v${latest(q).no} · ${cap(q.status)}` : 'Select a customer and add products');
+  page(`
+    <a href="${q ? `#/quotations/${q.id}` : '#/quotations'}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 mb-4">${ic('arrow-left')} ${q ? q.number : 'Quotations'}</a>
+    ${willVersion ? `<div class="mb-4 flex gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-info">${ic('git-branch', 'w-4 h-4 mt-0.5 shrink-0')}<p>This quotation has been sent. Saving will create <b>version v${latest(q).no + 1}</b> and keep v${latest(q).no} as read-only history. Status returns to Draft so you can re-send it.</p></div>` : ''}
+    <div class="grid lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 space-y-4">
+        <section class="card p-5">
+          <h3 class="font-semibold text-ink-900 mb-4">Customer & dates</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><div class="flex items-center justify-between mb-1.5"><label class="label mb-0" for="qb-cust">Customer *</label><button type="button" class="text-xs font-medium text-primary-600 hover:text-primary-700" onclick="openCustomerForm(null, c=>{QB.customerId=c.id;refreshQBCustomers()})">+ New customer</button></div>
+              <select id="qb-cust" class="input" onchange="QB.customerId=this.value;renderQBCustomerCard()"></select><div id="qb-cust-card"></div></div>
+            <div><label class="label" for="qb-od">Order date</label><input id="qb-od" type="date" class="input" value="${QB.orderDate}" onchange="QB.orderDate=this.value;$('#qb-dd').min=this.value" /><p class="text-xs text-ink-500 mt-1">Defaults to today</p></div>
+            <div><label class="label" for="qb-dd">Estimated delivery date *</label><input id="qb-dd" type="date" class="input" min="${QB.orderDate}" value="${QB.deliveryDate}" onchange="QB.deliveryDate=this.value" />
+              <div class="flex flex-wrap gap-1.5 mt-1.5">${[7, 15, 30, 45].map(d => `<button type="button" class="chip bg-stone-100 text-ink-500 hover:bg-stone-200" onclick="QB.deliveryDate=addDays(QB.orderDate,${d});$('#qb-dd').value=QB.deliveryDate">+${d}d</button>`).join('')}</div></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-line"><h3 class="font-semibold text-ink-900">Items</h3><button class="btn-secondary btn-sm" onclick="openProductPicker()">${ic('plus')} Add products</button></div>
+          <div id="qb-items"></div>
+        </section>
+        <section class="card p-5"><label class="label" for="qb-notes">Notes & terms</label><textarea id="qb-notes" rows="4" class="input" oninput="QB.notes=this.value">${esc(QB.notes)}</textarea></section>
+      </div>
+      <aside class="card p-5 lg:sticky lg:top-24">
+        <h3 class="font-semibold text-ink-900 mb-4">Summary</h3>
+        <div class="space-y-4">
+          <div><label class="label">Discount</label><div class="flex gap-2"><div class="flex bg-stone-100 rounded-lg p-0.5 w-24 shrink-0">
+            <button type="button" class="seg ${QB.discountType === 'percent' ? 'on' : ''}" data-dt="percent" onclick="setDiscType('percent')">%</button><button type="button" class="seg ${QB.discountType === 'flat' ? 'on' : ''}" data-dt="flat" onclick="setDiscType('flat')">₹</button></div>
+            <input id="qb-disc" type="number" min="0" step="0.01" class="input num" value="${QB.discountValue}" oninput="QB.discountValue=this.value;updateQBSummary()" /></div></div>
+          <div class="rounded-lg border border-line p-3"><label class="flex items-center justify-between cursor-pointer"><span class="text-sm font-medium text-ink-900">Apply tax</span>
+            <span class="relative inline-flex"><input id="qb-tax" type="checkbox" class="peer sr-only" ${QB.taxEnabled ? 'checked' : ''} onchange="QB.taxEnabled=this.checked;$('#qb-taxrow').classList.toggle('hidden',!this.checked);updateQBSummary()" />
+            <span class="w-10 h-6 rounded-full bg-stone-200 peer-checked:bg-primary-600 transition-colors"></span><span class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></span></span></label>
+            <div id="qb-taxrow" class="${QB.taxEnabled ? '' : 'hidden'} mt-3 flex items-center gap-2"><span class="text-sm text-ink-500">Rate</span><input id="qb-rate" type="number" min="0" step="0.01" class="input num w-24 h-9" value="${QB.taxRate}" oninput="QB.taxRate=this.value;updateQBSummary()" /><span class="text-sm text-ink-500">% (GST)</span></div></div>
+          <dl id="qb-sum" class="text-sm space-y-2 pt-2"></dl>
+        </div>
+        <div class="mt-5 space-y-2">
+          ${q ? `<button class="btn-primary w-full" onclick="saveQuote(false)">${ic('save')} ${willVersion ? `Save as v${latest(q).no + 1}` : 'Save changes'}</button>`
+              : `<button class="btn-primary w-full" onclick="saveQuote(true)">${ic('send')} Save & mark as sent</button><button class="btn-secondary w-full" onclick="saveQuote(false)">Save as draft</button>`}
+          <a href="${q ? `#/quotations/${q.id}` : '#/quotations'}" class="btn-ghost w-full">Cancel</a>
+        </div>
+      </aside>
+    </div>`);
+  refreshQBCustomers(); renderQBItems();
+}
+function refreshQBCustomers() {
+  $('#qb-cust').innerHTML = `<option value="">Select a customer…</option>` + [...S.customers].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}" ${QB.customerId === c.id ? 'selected' : ''}>${esc(c.name)}${c.company ? ' — ' + esc(c.company) : ''} · ${esc(c.phone)}</option>`).join('');
+  renderQBCustomerCard();
+}
+function renderQBCustomerCard() {
+  const c = cust(QB.customerId), el = $('#qb-cust-card');
+  el.innerHTML = c ? `<div class="mt-2 flex items-center gap-3 rounded-lg bg-stone-50 px-3 py-2.5"><span class="w-8 h-8 rounded-full bg-accent-100 text-accent-600 flex items-center justify-center text-xs font-semibold">${initials(c.name)}</span><div class="text-xs text-ink-500 min-w-0"><p class="text-sm font-medium text-ink-900">${esc(c.name)}</p><p class="truncate">${esc(c.phone)}${c.city ? ' · ' + esc(c.city) : ''}${c.email ? ' · ' + esc(c.email) : ''}</p></div></div>` : '';
+}
+function setDiscType(t) { QB.discountType = t; $$('[data-dt]').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); updateQBSummary(); }
+function renderQBItems() {
+  const el = $('#qb-items');
+  if (!QB.items.length) { el.innerHTML = emptyState('package-plus', 'No items yet', 'Add products from your catalogue.', `<button class="btn-primary" onclick="openProductPicker()">${ic('plus')} Add products</button>`); icons(); updateQBSummary(); return; }
+  el.innerHTML = `<div class="divide-y divide-line/70">${QB.items.map((i, idx) => `
+    <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="flex items-center gap-3 flex-1 min-w-0"><img src="${i.image || ph(initials(i.name), 30)}" class="w-12 h-12 rounded-lg object-cover shrink-0" alt="" />
+        <div class="min-w-0"><p class="text-sm font-medium text-ink-900 truncate">${esc(i.name)}</p><p class="text-xs text-ink-500">${esc(i.code)}</p></div></div>
+      <div class="flex items-end gap-2 sm:gap-3">
+        <div><label class="text-[11px] text-ink-500 block mb-1">Qty</label><div class="flex items-center border border-line rounded-lg h-9"><button type="button" class="w-8 h-full text-ink-500 hover:text-ink-900" onclick="stepQty(${idx},-1)" aria-label="Decrease">${ic('minus', 'w-3.5 h-3.5 mx-auto')}</button><input type="number" min="1" class="w-10 text-center text-sm num outline-none" value="${i.qty}" oninput="QB.items[${idx}].qty=Math.max(1,parseInt(this.value)||1);updateLine(${idx})" aria-label="Quantity" /><button type="button" class="w-8 h-full text-ink-500 hover:text-ink-900" onclick="stepQty(${idx},1)" aria-label="Increase">${ic('plus', 'w-3.5 h-3.5 mx-auto')}</button></div></div>
+        <div class="flex-1 sm:flex-none"><label class="text-[11px] text-ink-500 block mb-1">Unit price (₹)</label><input type="number" min="0" step="0.01" class="input h-9 num sm:w-32" value="${i.price}" oninput="QB.items[${idx}].price=parseFloat(this.value)||0;updateLine(${idx})" /></div>
+        <div class="text-right min-w-[96px]"><label class="text-[11px] text-ink-500 block mb-1">Amount</label><p id="ln-${idx}" class="h-9 leading-9 text-sm font-semibold text-ink-900 num">${money2(i.price * i.qty)}</p></div>
+        <button class="icon-btn hover:text-bad mb-0.5" onclick="QB.items.splice(${idx},1);renderQBItems()" aria-label="Remove item">${ic('trash-2')}</button>
+      </div>
+    </div>`).join('')}</div>`;
+  icons(); updateQBSummary();
+}
+function stepQty(idx, d) { QB.items[idx].qty = Math.max(1, (+QB.items[idx].qty || 1) + d); renderQBItems(); }
+function updateLine(idx) { const i = QB.items[idx]; $('#ln-' + idx).textContent = money2(i.price * i.qty); updateQBSummary(); }
+function updateQBSummary() {
+  const t = calc(QB), n = QB.items.reduce((a, i) => a + (+i.qty || 0), 0);
+  $('#qb-sum').innerHTML = `
+    <div class="flex justify-between"><dt class="text-ink-500">Subtotal <span class="text-ink-400">(${n} item${n === 1 ? '' : 's'})</span></dt><dd class="num text-ink-900">${money2(t.sub)}</dd></div>
+    ${t.disc ? `<div class="flex justify-between"><dt class="text-ink-500">Discount ${QB.discountType === 'percent' ? `(${+QB.discountValue}%)` : ''}</dt><dd class="num text-ok">− ${money2(t.disc)}</dd></div>` : ''}
+    ${QB.taxEnabled ? `<div class="flex justify-between"><dt class="text-ink-500">Tax (${+QB.taxRate}%)</dt><dd class="num text-ink-900">${money2(t.tax)}</dd></div>` : ''}
+    <div class="flex justify-between items-baseline pt-3 mt-1 border-t border-line"><dt class="font-semibold text-ink-900">Total</dt><dd class="text-xl font-semibold text-ink-900 num">${money2(t.total)}</dd></div>`;
+}
+function openProductPicker() {
+  window.__pickQ = '';
+  const list = () => {
+    const q = __pickQ.toLowerCase(), items = S.products.filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
+    return items.length ? items.map(p => { const inQ = QB.items.find(i => i.productId === p.id); return `
+      <div class="flex items-center gap-3 py-2.5"><img src="${p.images[0] || ph(initials(p.name), 30)}" class="w-11 h-11 rounded-lg object-cover shrink-0" alt="" />
+        <div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(p.name)}</p><p class="text-xs text-ink-500">${p.code} · <span class="num">${money(p.price)}</span></p></div>
+        <span class="hidden sm:inline">${stockPill(p)}</span>
+        <button class="btn-sm ${inQ ? 'btn-secondary text-primary-700' : 'btn-primary'}" onclick="pickProduct('${p.id}')">${inQ ? `${ic('check')} ${inQ.qty} added` : `${ic('plus')} Add`}</button></div>`; }).join('') : '<p class="text-sm text-ink-500 py-6 text-center">No products match.</p>';
+  };
+  window.__pickRefresh = () => { $('#pick-list').innerHTML = list(); icons(); };
+  openModal({ title: 'Add products', size: 'sm:max-w-xl',
+    body: `<div class="relative mb-2 sticky top-0 bg-white pb-2">${ic('search', 'w-4 h-4 absolute left-3 top-3 text-ink-400')}<input class="input pl-9" placeholder="Search by name or code…" oninput="__pickQ=this.value;__pickRefresh()" autofocus /></div><div id="pick-list" class="divide-y divide-line/70">${list()}</div>`,
+    footer: `<button class="btn-primary" data-close>Done</button>` });
+}
+function pickProduct(id) {
+  const p = prod(id), ex = QB.items.find(i => i.productId === id);
+  if (ex) ex.qty++; else QB.items.push({ id: uid(), productId: id, code: p.code, name: p.name, image: p.images[0] || '', price: p.price, qty: 1 });
+  if ($('#pick-list')) __pickRefresh(); renderQBItems();
+}
+function saveQuote(markSent) {
+  if (!QB.customerId) return toast('Please select a customer', 'warn');
+  if (!QB.items.length) return toast('Add at least one product', 'warn');
+  if (!QB.deliveryDate) return toast('Please choose a delivery date', 'warn');
+  if (QB.deliveryDate < QB.orderDate) return toast('Delivery date cannot be before the order date', 'warn');
+  const ver = no => ({ no, createdAt: Date.now(), items: QB.items.map(i => ({ ...i, price: +i.price, qty: +i.qty })), discountType: QB.discountType, discountValue: +QB.discountValue || 0, taxEnabled: QB.taxEnabled, taxRate: +QB.taxRate || 0, notes: QB.notes });
+  let q;
+  if (QB.qid) {
+    q = quote(QB.qid); Object.assign(q, { customerId: QB.customerId, orderDate: QB.orderDate, deliveryDate: QB.deliveryDate });
+    if (q.status === 'draft') { q.versions[q.versions.length - 1] = ver(latest(q).no); q.log.push({ text: `v${latest(q).no} updated`, at: Date.now() }); toast(`${q.number} saved`); }
+    else { const n = latest(q).no + 1; q.versions.push(ver(n)); q.status = 'draft'; q.log.push({ text: `New version v${n} created — status back to Draft`, at: Date.now() }); toast(`Saved as version v${n}`); }
+  } else {
+    q = { id: uid(), number: nextNumber(), customerId: QB.customerId, status: markSent ? 'sent' : 'draft', orderDate: QB.orderDate, deliveryDate: QB.deliveryDate, delivered: false, finalVersion: null, versions: [ver(1)], log: [{ text: 'Created as Draft (v1)', at: Date.now() }] };
+    if (markSent) q.log.push({ text: 'Marked as Sent', at: Date.now() });
+    S.quotations.push(q); toast(`${q.number} created`);
+  }
+  save(); location.hash = `#/quotations/${q.id}`;
+}
+
+// =========================================================================
+// QUOTATIONS — detail
+// =========================================================================
+function renderQuoteDetail(id, vParam) {
+  const q = quote(id);
+  if (!q) { setTitle('Quotation not found'); page(`<div class="card">${emptyState('file-x', 'Quotation not found', '', '<a href="#/quotations" class="btn-secondary">Back</a>')}</div>`); return; }
+  const v = q.versions.find(x => x.no === +vParam) || primary(q), c = cust(q.customerId), t = calc(v), isLatest = v.no === latest(q).no;
+  setTitle(q.number, `${esc(c?.name || '')} · ${q.versions.length} version${q.versions.length > 1 ? 's' : ''}`);
+  const statusActions = {
+    draft: `<button class="btn-primary" onclick="setStatus('${q.id}','sent')">${ic('send')} Mark as sent</button>`,
+    sent: `<button class="btn-primary" onclick="setStatus('${q.id}','approved')">${ic('circle-check')} Approve</button><button class="btn-secondary text-bad" onclick="setStatus('${q.id}','rejected')">${ic('circle-x')} Reject</button>`,
+    approved: q.delivered ? '' : `<button class="btn-primary" onclick="markDelivered('${q.id}')">${ic('package-check')} Mark delivered</button>`,
+    rejected: ''
+  }[q.status];
+  const canEdit = ['draft', 'sent'].includes(q.status);
+  page(`
+    <a href="#/quotations" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 mb-4">${ic('arrow-left')} Quotations</a>
+    <div class="card p-5 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-start gap-4">
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2"><h2 class="text-xl font-semibold text-ink-900">${q.number}</h2>${pill(q.status)}${q.finalVersion ? `<span class="chip bg-accent-100 text-accent-600">${ic('star', 'w-3 h-3 mr-1')}Final: v${q.finalVersion}</span>` : '<span class="chip bg-stone-100 text-ink-500">No final version yet</span>'}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-sm">
+            <div><p class="text-xs text-ink-500">Customer</p><a href="#/customers/${c?.id}" class="font-medium text-ink-900 hover:text-primary-700">${esc(c?.name || '—')}</a><p class="text-xs text-ink-500 num">${esc(c?.phone || '')}</p></div>
+            <div><p class="text-xs text-ink-500">Order date</p><p class="font-medium text-ink-900">${fmtDate(q.orderDate)}</p></div>
+            <div><p class="text-xs text-ink-500">Delivery date</p><p class="font-medium text-ink-900">${fmtDate(q.deliveryDate)}</p><div class="mt-0.5">${dueChip(q)}</div></div>
+            <div><p class="text-xs text-ink-500">Total (v${v.no})</p><p class="text-lg font-semibold text-ink-900 num">${money2(t.total)}</p></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 lg:justify-end lg:max-w-md">
+          ${statusActions}
+          ${canEdit ? `<a href="#/quotations/${q.id}/edit" class="btn-secondary">${ic('pencil')} Edit</a>` : `<button class="btn-secondary" onclick="reopenQuote('${q.id}')">${ic('rotate-ccw')} Reopen</button>`}
+          <button class="btn-secondary" onclick="generateQuotePDF('${q.id}',${v.no})">${ic('file-down')} PDF</button>
+          <span data-tip="WhatsApp sharing — coming soon"><button class="btn-secondary" disabled>${ic('message-circle')} WhatsApp</button></span>
+          <button class="icon-btn border border-line" onclick="moreQuoteMenu('${q.id}')" aria-label="More actions">${ic('ellipsis')}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-4 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold uppercase tracking-wide text-ink-500 px-2">Versions</span>
+      ${q.versions.map(x => `<a href="#/quotations/${q.id}?v=${x.no}" class="h-8 px-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-colors ${x.no === v.no ? 'bg-ink-900 text-white' : 'text-ink-700 hover:bg-stone-100'}">${q.finalVersion === x.no ? ic('star', 'w-3.5 h-3.5 ' + (x.no === v.no ? 'text-accent-500' : 'text-accent-600')) : ''}v${x.no}</a>`).join('')}
+      <div class="ml-auto flex items-center gap-2">
+        ${q.finalVersion === v.no ? `<span class="text-sm text-accent-600 font-medium px-2">${ic('badge-check', 'w-4 h-4 inline -mt-0.5')} This is the final version</span>`
+          : q.status !== 'rejected' ? `<button class="btn-secondary btn-sm" onclick="markFinal('${q.id}',${v.no})">${ic('star')} Mark v${v.no} as final</button>` : ''}
+      </div>
+    </div>
+    ${!isLatest ? `<div class="mb-4 flex gap-3 rounded-xl border border-line bg-stone-50 px-4 py-3 text-sm text-ink-700">${ic('history', 'w-4 h-4 mt-0.5 shrink-0 text-ink-500')}<p>You're viewing <b>v${v.no}</b> (previous version, read-only). Latest is <a class="font-medium text-primary-700 underline" href="#/quotations/${q.id}?v=${latest(q).no}">v${latest(q).no}</a>.</p></div>` : ''}
+
+    <div class="grid lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 space-y-4">
+        <section class="card overflow-hidden">
+          <div class="px-5 py-4 border-b border-line flex items-center justify-between"><h3 class="font-semibold text-ink-900">Items · v${v.no}</h3><span class="text-xs text-ink-500">Created ${fmtDateTime(v.createdAt)}</span></div>
+          <div class="hidden sm:block overflow-x-auto scroll-thin"><table class="w-full"><thead><tr><th class="th">Product</th><th class="th text-right">Qty</th><th class="th text-right">Unit price</th><th class="th text-right">Amount</th></tr></thead><tbody>
+            ${v.items.map(i => `<tr><td class="td"><div class="flex items-center gap-3"><img src="${i.image || ph(initials(i.name), 30)}" class="w-10 h-10 rounded-md object-cover" alt="" /><span><span class="block font-medium text-ink-900">${esc(i.name)}</span><span class="text-xs text-ink-500">${esc(i.code)}</span></span></div></td>
+              <td class="td text-right num">${i.qty}</td><td class="td text-right num">${money2(i.price)}</td><td class="td text-right num font-medium text-ink-900">${money2(i.price * i.qty)}</td></tr>`).join('')}
+          </tbody></table></div>
+          <div class="sm:hidden divide-y divide-line/70">${v.items.map(i => `<div class="flex items-center gap-3 p-4"><img src="${i.image || ph(initials(i.name), 30)}" class="w-11 h-11 rounded-md object-cover" alt="" /><div class="min-w-0 flex-1"><p class="text-sm font-medium text-ink-900 truncate">${esc(i.name)}</p><p class="text-xs text-ink-500 num">${i.qty} × ${money2(i.price)}</p></div><p class="text-sm font-semibold text-ink-900 num">${money2(i.price * i.qty)}</p></div>`).join('')}</div>
+          <dl class="border-t border-line px-5 py-4 text-sm space-y-2 sm:ml-auto sm:max-w-xs">
+            <div class="flex justify-between"><dt class="text-ink-500">Subtotal</dt><dd class="num">${money2(t.sub)}</dd></div>
+            ${t.disc ? `<div class="flex justify-between"><dt class="text-ink-500">Discount ${v.discountType === 'percent' ? `(${v.discountValue}%)` : ''}</dt><dd class="num text-ok">− ${money2(t.disc)}</dd></div>` : ''}
+            ${v.taxEnabled ? `<div class="flex justify-between"><dt class="text-ink-500">Tax (${v.taxRate}%)</dt><dd class="num">${money2(t.tax)}</dd></div>` : '<div class="flex justify-between"><dt class="text-ink-500">Tax</dt><dd class="text-ink-400">Not applied</dd></div>'}
+            <div class="flex justify-between items-baseline pt-2 border-t border-line"><dt class="font-semibold text-ink-900">Total</dt><dd class="text-lg font-semibold text-ink-900 num">${money2(t.total)}</dd></div>
+          </dl>
+        </section>
+        ${v.notes ? `<section class="card p-5"><h3 class="font-semibold text-ink-900 mb-2">Notes & terms</h3><p class="text-sm text-ink-700 whitespace-pre-line leading-relaxed">${esc(v.notes)}</p></section>` : ''}
+      </div>
+      <section class="card p-5">
+        <h3 class="font-semibold text-ink-900 mb-4">Activity</h3>
+        <ol class="relative border-l border-line ml-2 space-y-4">${[...q.log].reverse().map((l, i) => `<li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${i === 0 ? 'bg-primary-600' : 'bg-stone-300'} ring-4 ring-white"></span><p class="text-sm text-ink-900">${esc(l.text)}</p><p class="text-xs text-ink-500">${fmtDateTime(l.at)}</p></li>`).join('')}</ol>
+      </section>
+    </div>`);
+}
+function setStatus(id, s) {
+  const q = quote(id);
+  const go = () => {
+    if (s === 'approved' && !q.finalVersion) { q.finalVersion = latest(q).no; q.log.push({ text: `v${q.finalVersion} marked as Final`, at: Date.now() }); }
+    q.status = s; q.log.push({ text: s === 'sent' ? 'Marked as Sent' : cap(s), at: Date.now() }); save(); toast(`${q.number} ${s === 'sent' ? 'marked as sent' : s}`); router();
+  };
+  if (s === 'rejected') confirmDialog(`Mark <b>${q.number}</b> as rejected?`, go, { okText: 'Reject' });
+  else if (s === 'approved' && !q.finalVersion) confirmDialog(`No final version is set. <b>v${latest(q).no}</b> (latest) will be marked as final and approved.`, go, { okText: 'Approve', danger: false, title: 'Approve quotation' });
+  else go();
+}
+function markFinal(id, no) {
+  const q = quote(id), prev = q.finalVersion; q.finalVersion = no;
+  q.log.push({ text: `v${no} marked as Final${prev ? ` (was v${prev})` : ''}`, at: Date.now() }); save(); toast(`v${no} is now the final version`); router();
+}
+function reopenQuote(id) {
+  const q = quote(id);
+  confirmDialog(`Reopen <b>${q.number}</b>? A new version <b>v${latest(q).no + 1}</b> will be created as a Draft. Earlier versions stay unchanged.`, () => {
+    const n = latest(q).no + 1; q.versions.push({ ...JSON.parse(JSON.stringify(latest(q))), no: n, createdAt: Date.now() });
+    q.status = 'draft'; q.delivered = false; q.log.push({ text: `Reopened — new version v${n} (Draft)`, at: Date.now() }); save(); toast(`Reopened as v${n}`); location.hash = `#/quotations/${id}/edit`;
+  }, { okText: 'Reopen', danger: false, title: 'Reopen quotation' });
+}
+function markDelivered(id) { const q = quote(id); q.delivered = true; q.log.push({ text: 'Marked as Delivered', at: Date.now() }); save(); toast('Marked as delivered'); router(); }
+function moreQuoteMenu(id) {
+  const q = quote(id);
+  window.__dup = () => { closeModal(); location.hash = `#/quotations/new?from=${id}`; };
+  window.__delQ = () => { closeModal(); confirmDialog(`Delete <b>${q.number}</b> and all its versions?`, () => { S.quotations = S.quotations.filter(x => x.id !== id); save(); toast('Quotation deleted'); location.hash = '#/quotations'; }); };
+  openModal({ title: 'More actions', size: 'sm:max-w-xs', body: `<div class="-mx-2 space-y-1">
+    <button class="w-full flex items-center gap-3 px-3 h-11 rounded-lg text-sm text-ink-700 hover:bg-stone-100" onclick="__dup()">${ic('copy')} Duplicate as new quotation</button>
+    <button class="w-full flex items-center gap-3 px-3 h-11 rounded-lg text-sm text-bad hover:bg-red-50 disabled:opacity-40 disabled:hover:bg-transparent" onclick="__delQ()" ${q.status === 'draft' ? '' : 'disabled'}>${ic('trash-2')} Delete ${q.status === 'draft' ? '' : '<span class="text-xs text-ink-400">(drafts only)</span>'}</button></div>` });
+}
+
+// ----- PDF -----
+function generateQuotePDF(id, no) {
+  if (!window.jspdf) return toast('PDF library failed to load', 'bad');
+  const q = quote(id), v = q.versions.find(x => x.no === no) || primary(q), c = cust(q.customerId), t = calc(v), co = S.settings.company;
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), M = 40;
+  doc.setFillColor(122, 75, 44); doc.rect(0, 0, W, 6, 'F');
+  doc.setFont('times', 'bold'); doc.setFontSize(22); doc.setTextColor(31, 26, 23); doc.text(co.name, M, 50);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(122, 112, 104);
+  doc.text(doc.splitTextToSize(co.address, 260), M, 66); doc.text(`${co.phone}  ·  ${co.email}`, M, 90); if (co.gstin) doc.text(`GSTIN: ${co.gstin}`, M, 102);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(122, 75, 44); doc.text('QUOTATION', W - M, 50, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(61, 53, 48);
+  [[`No.`, `${q.number}  (v${v.no}${q.finalVersion === v.no ? ', final' : ''})`], ['Order date', fmtDate(q.orderDate)], ['Delivery date', fmtDate(q.deliveryDate)], ['Status', cap(q.status)]]
+    .forEach(([k, val], i) => { doc.setTextColor(122, 112, 104); doc.text(k, W - M - 170, 70 + i * 14); doc.setTextColor(31, 26, 23); doc.text(val, W - M, 70 + i * 14, { align: 'right' }); });
+  doc.setDrawColor(232, 226, 218); doc.line(M, 118, W - M, 118);
+  doc.setFontSize(8.5); doc.setTextColor(122, 112, 104); doc.text('BILL TO', M, 138);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(31, 26, 23); doc.text(c?.name || '', M, 154);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(61, 53, 48);
+  const cl = [c?.company, [c?.address, c?.city, c?.state, c?.pincode].filter(Boolean).join(', '), [c?.phone, c?.email].filter(Boolean).join('  ·  '), c?.gstin ? 'GSTIN: ' + c.gstin : ''].filter(Boolean);
+  let y = 168; cl.forEach(l => { const s = doc.splitTextToSize(l, 320); doc.text(s, M, y); y += s.length * 12; });
+  doc.autoTable({ startY: Math.max(y + 10, 200), head: [['#', 'Code', 'Item', 'Qty', 'Unit price', 'Amount']],
+    body: v.items.map((i, k) => [k + 1, i.code, i.name, i.qty, rs(i.price), rs(i.price * i.qty)]),
+    styles: { fontSize: 9, cellPadding: 7, textColor: [61, 53, 48], lineColor: [232, 226, 218] }, headStyles: { fillColor: [122, 75, 44], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [250, 248, 245] }, columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 74 }, 3: { halign: 'right', cellWidth: 40 }, 4: { halign: 'right', cellWidth: 90 }, 5: { halign: 'right', cellWidth: 96 } }, margin: { left: M, right: M } });
+  y = doc.lastAutoTable.finalY + 18;
+  const rows = [['Subtotal', rs(t.sub)]]; if (t.disc) rows.push([`Discount${v.discountType === 'percent' ? ` (${v.discountValue}%)` : ''}`, '- ' + rs(t.disc)]); if (v.taxEnabled) rows.push([`Tax (${v.taxRate}%)`, rs(t.tax)]);
+  doc.setFontSize(9.5); rows.forEach(([k, val]) => { doc.setTextColor(122, 112, 104); doc.text(k, W - M - 200, y); doc.setTextColor(31, 26, 23); doc.text(val, W - M, y, { align: 'right' }); y += 16; });
+  doc.setDrawColor(232, 226, 218); doc.line(W - M - 200, y - 6, W - M, y - 6); y += 10;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('Total', W - M - 200, y); doc.text(rs(t.total), W - M, y, { align: 'right' });
+  y += 34; doc.setFont('helvetica', 'normal');
+  if (v.notes) { if (y > 700) { doc.addPage(); y = 50; } doc.setFontSize(8.5); doc.setTextColor(122, 112, 104); doc.text('NOTES & TERMS', M, y); doc.setFontSize(9); doc.setTextColor(61, 53, 48); const s = doc.splitTextToSize(v.notes, W - M * 2 - 220); doc.text(s, M, y + 14); }
+  const H = doc.internal.pageSize.getHeight();
+  doc.setDrawColor(61, 53, 48); doc.line(W - M - 160, H - 90, W - M, H - 90); doc.setFontSize(8.5); doc.setTextColor(122, 112, 104); doc.text(`For ${co.name}`, W - M, H - 76, { align: 'right' });
+  doc.setFontSize(8); doc.text('Thank you for your business.', M, H - 30); doc.text(`Generated ${new Date().toLocaleString('en-IN')}`, W - M, H - 30, { align: 'right' });
+  doc.save(`${q.number}-v${v.no}.pdf`); toast(`PDF downloaded — ${q.number} v${v.no}`);
+}
+
+// =========================================================================
+// SETTINGS
+// =========================================================================
+function renderSettings() {
+  setTitle('Settings', 'Company profile, notifications and defaults');
+  const s = S.settings, co = s.company;
+  const f = (id, l, v, type = 'text', span = '') => `<div class="${span}"><label class="label" for="${id}">${l}</label><input id="${id}" type="${type}" class="input" value="${esc(v)}" /></div>`;
+  const section = (title, desc, body) => `<section class="card p-5 grid lg:grid-cols-3 gap-4 lg:gap-8"><div><h3 class="font-semibold text-ink-900">${title}</h3><p class="text-sm text-ink-500 mt-1">${desc}</p></div><div class="lg:col-span-2">${body}</div></section>`;
+  const toggle = (id, on, label, hint) => `<label class="flex items-start justify-between gap-4 cursor-pointer"><span><span class="block text-sm font-medium text-ink-900">${label}</span><span class="block text-xs text-ink-500 mt-0.5">${hint}</span></span>
+    <span class="relative inline-flex shrink-0"><input id="${id}" type="checkbox" class="peer sr-only" ${on ? 'checked' : ''} /><span class="w-10 h-6 rounded-full bg-stone-200 peer-checked:bg-primary-600 transition-colors"></span><span class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></span></span></label>`;
+  page(`<div class="space-y-4 max-w-5xl">
+    ${section('Company profile', 'Shown on quotation PDFs and exports.', `<div class="grid sm:grid-cols-2 gap-4">${f('s-name', 'Company name', co.name)}${f('s-gstin', 'GSTIN', co.gstin)}${f('s-addr', 'Address', co.address, 'text', 'sm:col-span-2')}${f('s-phone', 'Phone', co.phone, 'tel')}${f('s-email', 'Email', co.email, 'email')}</div>`)}
+    ${section('Notifications', 'Choose when delivery reminders appear in the notification panel.', `
+      <label class="label" for="s-rd">Remind me before delivery date</label>
+      <div class="flex flex-wrap items-center gap-2"><div class="flex items-center gap-2"><input id="s-rd" type="number" min="1" max="30" class="input num w-24" value="${s.reminderDays}" /><span class="text-sm text-ink-500">day(s) before</span></div>
+        <div class="flex gap-1.5">${[1, 2, 3, 5, 7].map(d => `<button type="button" class="chip h-8 px-3 bg-stone-100 text-ink-700 hover:bg-stone-200" onclick="$('#s-rd').value=${d}">${d}d</button>`).join('')}</div></div>
+      <p class="text-xs text-ink-500 mt-2">Example: delivery on the 10th with 3 days → reminder from the 7th. Overdue approved deliveries are always shown.</p>
+      <div class="mt-5 pt-5 border-t border-line">${toggle('s-low', s.lowStockAlerts, 'Low-stock alerts', 'Notify when a tracked product reaches its alert threshold.')}</div>`)}
+    ${section('Quotations', 'Defaults applied to new quotations.', `<div class="grid sm:grid-cols-2 gap-4">
+      ${f('s-prefix', 'Number prefix', s.quotePrefix)}<div><label class="label" for="s-rate">Default tax rate (%)</label><input id="s-rate" type="number" min="0" step="0.01" class="input num" value="${s.taxRate}" /></div>
+      <div class="sm:col-span-2">${toggle('s-taxdef', s.taxDefault, 'Apply tax by default', 'Tax is optional — you can still switch it per quotation.')}</div>
+      <div class="sm:col-span-2"><label class="label" for="s-terms">Default notes & terms</label><textarea id="s-terms" rows="4" class="input">${esc(s.terms)}</textarea></div></div>
+      <p class="text-xs text-ink-500 mt-2">Next number: <b class="text-ink-700">${s.quotePrefix}-${new Date().getFullYear()}-${String(S.counter + 1).padStart(4, '0')}</b></p>`)}
+    ${section('Inventory', 'Default used when inventory tracking is enabled for a product.', `<div class="max-w-xs"><label class="label" for="s-th">Default low-stock threshold</label><input id="s-th" type="number" min="0" class="input num" value="${s.defaultThreshold}" /></div>`)}
+    ${section('Demo data', 'This mockup stores data in your browser only.', `<button class="btn-secondary text-bad" onclick="confirmDialog('Reset all demo data? Your changes will be lost.',()=>{localStorage.removeItem(STORE_KEY);load();toast('Demo data reset');router()},{okText:'Reset'})">${ic('rotate-ccw')} Reset demo data</button>`)}
+    <div class="sticky bottom-0 -mx-4 sm:mx-0 px-4 sm:px-0 py-3 bg-canvas/95 backdrop-blur border-t border-line sm:border-0 sm:bg-transparent flex justify-end gap-2"><button class="btn-secondary" onclick="router()">Discard</button><button class="btn-primary" onclick="saveSettings()">${ic('save')} Save settings</button></div>
+  </div>`);
+}
+function saveSettings() {
+  const rd = parseInt($('#s-rd').value);
+  if (!(rd >= 1 && rd <= 30)) return toast('Reminder days must be between 1 and 30', 'warn');
+  Object.assign(S.settings.company, { name: $('#s-name').value.trim() || 'Antique Interiors', gstin: $('#s-gstin').value.trim(), address: $('#s-addr').value.trim(), phone: $('#s-phone').value.trim(), email: $('#s-email').value.trim() });
+  Object.assign(S.settings, { reminderDays: rd, lowStockAlerts: $('#s-low').checked, quotePrefix: ($('#s-prefix').value.trim() || 'QT').toUpperCase(), taxRate: parseFloat($('#s-rate').value) || 0, taxDefault: $('#s-taxdef').checked, terms: $('#s-terms').value, defaultThreshold: Math.max(0, parseInt($('#s-th').value) || 0) });
+  save(); updateBell(); toast('Settings saved'); router();
+}
+
+// ---------- boot ----------
+load();
+router();
+</script>
+</body>
+</html>
